@@ -6,31 +6,33 @@
       replay: "Intro",
       skip: "Saltar →",
       s1Role: "Bartender · Bar Manager · Barista",
-      d1k: "Ubicación y permiso",
-      d1v: "Gandia, Valencia · Disponible 13 enero",
+      d1k: "Ubicación",
+      d1v: "Gandia, Valencia · Permiso 13 enero",
       d2k: "Experiencia",
       d2v: "5+ años · Hygge.rest, Five Baku, Vanilla Waffle",
-      d3k: "Certificado oficial",
-      d3v: "Turisme Comunitat Valenciana · CdT Gandia (2026)",
-      s1Cue: "Ver coctelería",
+      d3k: "Certificado",
+      d3v: "Turisme Comunitat Valenciana · CdT Gandia",
+      s1Cue: "Explorar portfolio",
       s2Title: "Coctelería",
       s3Title: "En Barra",
       r1Title: "Coctelería",
       s4Title: "Café de Especialidad",
-      s4Sp1: "La Marzocco · Calibración y espresso",
-      s4Sp2: "Latte Art · Cisne y tulipa",
-      s4Sp3: "V60 Pour-Over · Filtro manual",
-      s5TabExp: "Trayectoria",
-      s5TabCert: "Certificado",
+      s4Sub: "La Marzocco · V60 · Latte Art · Baristica & Eastcaf Roastery",
+      c2Name: "Servicio Doble · Cisne",
+      c3Name: "Latte Art · Cisne",
       s5Title: "Trayectoria",
+      s5TabExp: "Experiencia",
+      s5TabCert: "Certificado",
+      certLabel: "Certificado oficial",
       certTitle: "Coctelería para Eventos",
-      certMeta: "CdT Gandia · 25 horas · Dic 2026",
+      certMeta: "Turisme Comunitat Valenciana · CdT Gandia · 25 h · Dic 2026",
       langHead: "Idiomas",
       langVal: "Español · Turco · Azerí · Inglés · Ruso",
       eduHead: "Formación",
-      s6Title: "Prueba de barra.",
-      s6Note: "Disponible desde el 13 de enero en Gandia y Valencia.",
+      s6Title: "Contacto",
+      s6Note: "Disponible para entrevista o prueba de barra a partir del 13 de enero en Gandia y Valencia.",
       ctaWa: "WhatsApp",
+      lblPhone: "Teléfono",
       ctaCv: "Descargar CV (PDF)",
       waUrl: "https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo.",
       nav: ["Portada", "Coctelería", "En Barra", "Café", "Trayectoria", "Contacto"],
@@ -60,31 +62,33 @@
       replay: "Intro",
       skip: "Skip →",
       s1Role: "Bartender · Bar Manager · Barista",
-      d1k: "Location & Permit",
-      d1v: "Gandia, Valencia · Available Jan 13",
+      d1k: "Location",
+      d1v: "Gandia, Valencia · Work permit Jan 13",
       d2k: "Experience",
       d2v: "5+ years · Hygge.rest, Five Baku, Vanilla Waffle",
-      d3k: "Official Certificate",
-      d3v: "Turisme Comunitat Valenciana · CdT Gandia (2026)",
-      s1Cue: "View cocktails",
+      d3k: "Certificate",
+      d3v: "Turisme Comunitat Valenciana · CdT Gandia",
+      s1Cue: "Explore portfolio",
       s2Title: "Cocktails",
       s3Title: "Behind the Bar",
       r1Title: "Cocktails",
       s4Title: "Specialty Coffee",
-      s4Sp1: "La Marzocco · Espresso & dial-in",
-      s4Sp2: "Latte Art · Swan & tulip",
-      s4Sp3: "V60 Pour-Over · Manual filter",
+      s4Sub: "La Marzocco · V60 · Latte Art · Baristica & Eastcaf Roastery",
+      c2Name: "Double Service · Swan",
+      c3Name: "Latte Art · Swan",
+      s5Title: "Experience",
       s5TabExp: "Experience",
       s5TabCert: "Certificate",
-      s5Title: "Experience",
+      certLabel: "Official certificate",
       certTitle: "Event Mixology",
-      certMeta: "CdT Gandia · 25 hours · Dec 2026",
+      certMeta: "Turisme Comunitat Valenciana · CdT Gandia · 25 h · Dec 2026",
       langHead: "Languages",
       langVal: "Spanish · Turkish · Azerbaijani · English · Russian",
       eduHead: "Training",
-      s6Title: "Bar trial.",
-      s6Note: "Available from January 13 across Gandia and Valencia.",
+      s6Title: "Contact",
+      s6Note: "Available for interviews or trial shifts from January 13 across Gandia and Valencia.",
       ctaWa: "WhatsApp",
+      lblPhone: "Phone",
       ctaCv: "Download CV (PDF)",
       waUrl: "https://wa.me/34631441188?text=Hi%20Rasul%2C%20I%20viewed%20your%20portfolio%20and%20would%20like%20to%20connect.",
       nav: ["Cover", "Cocktails", "In Motion", "Coffee", "Experience", "Contact"],
@@ -124,6 +128,7 @@
   const mosaicRect = document.getElementById("mosaicRect");
   const mosaicProgress = document.getElementById("mosaicProgress");
   const skipIntroBtn = document.getElementById("skipIntro");
+  const barBackdrop = document.getElementById("barBackdrop");
   const spreads = Array.from(document.querySelectorAll(".spread"));
   const spineLinks = Array.from(document.querySelectorAll("#spineLinks .s-link"));
   const mobilePips = Array.from(document.querySelectorAll("#mobilePips .pip"));
@@ -212,7 +217,9 @@
       sp.classList.toggle("is-prev", i < clamped);
     });
 
-    document.body.setAttribute("data-theme", spreads[clamped].getAttribute("data-theme") || "paper");
+    // Subtle shadowed-bar background parallax as you move between pages
+    barBackdrop.style.setProperty("--bg-shift", (-clamped * 14) + "px");
+
     spineLinks.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
     mobilePips.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
     progressBar.style.width = (((clamped + 1) / spreads.length) * 100).toFixed(2) + "%";
@@ -280,7 +287,7 @@
     else if (e.key === "ArrowLeft" || e.key === "PageUp") goToSpread(currentSpread - 1);
   });
 
-  // Spread 2: Pure Cocktail Showcase (Photo + Name Only)
+  // Spread 2: Cocktail Showcase
   const s2Thumbs = document.getElementById("s2Thumbs");
   const s2Wrap = document.getElementById("s2FeaturedWrap");
   const s2MainImg = document.getElementById("s2MainImg");
@@ -367,9 +374,9 @@
   function renderLedger() {
     document.getElementById("s5Ledger").innerHTML = I18N[lang].experience.map(e => `
       <div class="ledger-row">
-        <span class="ledger-date">${e.d}</span>
         <span class="ledger-role">${e.r}</span>
         <span class="ledger-venue">${e.v}</span>
+        <span class="ledger-date">${e.d}</span>
       </div>
     `).join("");
   }
