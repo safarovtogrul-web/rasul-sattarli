@@ -581,7 +581,7 @@ body:not(.intro-active) .folio { opacity: 1; transform: scale(1); }
 
 .ledger-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 135px 1fr 142px;
   gap: 12px;
   align-items: baseline;
   padding: 10px 0;
