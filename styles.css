@@ -706,12 +706,18 @@ body:not(.intro-active) .folio { opacity: 1; transform: translate3d(0, 0, 0); }
   gap: 10px;
   flex-wrap: nowrap;
 }
-.craft-btn-compact {
-  padding: 9px 13px;
-  font-size: 12.5px;
-  gap: 6px;
+.contact-actions .craft-btn {
+  height: 34px;
+  padding: 0 15px;
+  font-size: 13px;
+  gap: 7px;
   border-radius: 9px;
   white-space: nowrap;
+}
+.craft-btn-compact {
+  padding: 0 13px;
+  font-size: 12.5px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -1030,16 +1036,18 @@ body:not(.intro-active) .folio { opacity: 1; transform: translate3d(0, 0, 0); }
     flex: 1;
     width: auto;
     min-width: 0;
-    padding: 11px 12px;
-    font-size: 13px;
-    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    gap: 6px;
     white-space: nowrap;
     justify-content: center;
   }
   .contact-actions .craft-btn-compact {
     flex: 0 0 auto;
     width: auto;
-    padding: 9px 11px;
+    height: 34px;
+    padding: 0 11px;
     font-size: 12px;
     gap: 5px;
     white-space: nowrap;
