@@ -28,7 +28,7 @@
       s6Note: "Disponible para entrevistas y pruebas de barra en Gandia y Valencia.",
       ctaWa: "Escribir por WhatsApp",
       lblPhone: "Teléfono",
-      ctaCv: "Descargar CV en PDF",
+      ctaCv: "Descargar CV",
       waUrl: "https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo.",
       nav: ["Portada", "Coctelería", "En Barra", "Café", "Trayectoria", "Contacto"],
       drinks: [
@@ -79,7 +79,7 @@
       s6Note: "Available for interviews and trial shifts in Gandia and Valencia.",
       ctaWa: "Message on WhatsApp",
       lblPhone: "Phone",
-      ctaCv: "Download CV (PDF)",
+      ctaCv: "Download CV",
       waUrl: "https://wa.me/34631441188?text=Hi%20Rasul%2C%20I%20viewed%20your%20portfolio%20and%20would%20like%20to%20connect.",
       nav: ["Cover", "Cocktails", "In Motion", "Coffee", "Experience", "Contact"],
       drinks: [
