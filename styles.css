@@ -763,6 +763,7 @@ body:not(.intro-active) .folio { opacity: 1; }
   justify-content: center;
   padding: 0 16px 14px;
   z-index: 40;
+  transition: visibility 0.44s;
 }
 
 .fluid-dock {
@@ -775,6 +776,22 @@ body:not(.intro-active) .folio { opacity: 1; }
   border-radius: 16px;
   box-shadow: var(--shadow-dock), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   max-width: 100%;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform, opacity;
+  transition: transform 0.52s cubic-bezier(0.22, 1.18, 0.36, 1) 0.08s,
+              opacity 0.34s var(--ease) 0.08s;
+}
+
+/* Hidden on Portada cover until the visitor clicks Explorar portfolio */
+body.is-cover .dock-wrap {
+  pointer-events: none;
+  visibility: hidden;
+}
+body.is-cover .fluid-dock {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.90);
+  transition: transform 0.30s var(--ease), opacity 0.22s ease;
 }
 
 .dock-arrow {

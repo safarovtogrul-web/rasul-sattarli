@@ -284,9 +284,16 @@
   /* =====================================================================
      SPREAD NAVIGATION (Wheel, Swipe, Dock Click, Keyboard 1-6 & Arrows)
      ===================================================================== */
+  const dockWrap = document.querySelector(".dock-wrap");
+
   function goToSpread(idx, instantDock) {
     const clamped = Math.max(0, Math.min(spreads.length - 1, idx));
+    const wasCover = document.body.classList.contains("is-cover");
+    const isCover = clamped === 0;
     currentSpread = clamped;
+
+    document.body.classList.toggle("is-cover", isCover);
+    if (dockWrap) dockWrap.inert = isCover;
 
     spreads.forEach((sp, i) => {
       sp.classList.toggle("is-active", i === clamped);
@@ -296,7 +303,7 @@
 
     dockItems.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
     dockHover.classList.remove("is-visible");
-    requestAnimationFrame(() => syncDockIndicator(!!instantDock));
+    requestAnimationFrame(() => syncDockIndicator(!!instantDock || (wasCover && !isCover)));
 
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
