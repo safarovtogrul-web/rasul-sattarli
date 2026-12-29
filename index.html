@@ -26,6 +26,7 @@
        3-SECOND LIVING PUZZLE MOSAIC -> KINETIC DISPERSION
        =================================================================== -->
   <section id="mosaic-stage" class="mosaic-stage" aria-label="Apertura visual">
+    <div class="mosaic-backdrop" aria-hidden="true"></div>
     <div class="mosaic-rect" id="mosaicRect">
       <!-- Moving videos at the core -->
       <div class="m-tile m-vid-1">
@@ -55,7 +56,7 @@
     </div>
 
     <div class="mosaic-footer">
-      <span class="mosaic-name serif">Rasul Sattarli</span>
+      <span class="mosaic-name serif" data-i18n="mosaicWelcome">Bienvenido a mi portafolio</span>
       <div class="mosaic-progress-track" aria-hidden="true">
         <div class="mosaic-progress-fill" id="mosaicProgress"></div>
       </div>
@@ -115,6 +116,7 @@
         <div class="spread-box spread-centered">
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s2Title">Coctelería</h2>
+            <p class="page-sub" data-i18n="s2Sub">Ejemplos de cócteles elaborados por mí en barra</p>
           </div>
 
           <div class="s2-grid">
@@ -145,15 +147,10 @@
         <div class="spread-box spread-centered">
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s3Title">En Barra</h2>
-            <div class="s3-mobile-tabs" id="s3MobileTabs" role="tablist" aria-label="Vídeos">
-              <button type="button" class="seg-tab active" data-reel-idx="0" data-i18n="r1Title">Coctelería</button>
-              <button type="button" class="seg-tab" data-reel-idx="1">V60</button>
-              <button type="button" class="seg-tab" data-reel-idx="2">La Marzocco</button>
-            </div>
           </div>
 
           <div class="s3-reels" id="s3Reels">
-            <div class="reel-col is-mobile-active" data-reel-col="0">
+            <div class="reel-col" data-reel-col="0">
               <div class="reel-box" data-video-toggle>
                 <video muted loop playsinline preload="none" poster="./assets/vid/bar-mixing-bw-poster.jpg" data-src="./assets/vid/bar-mixing-bw.mp4"></video>
                 <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
@@ -236,7 +233,7 @@
 
               <div class="cred-block">
                 <div class="cred-label" data-i18n="eduHead">Formación</div>
-                <p class="cred-val">Baristica Roastery · Eastcaf Roastery · Sumqayıt Dövlət Texniki Kolleci</p>
+                <p class="cred-val">Baristica Roastery · Eastcaf Roastery · Sumgayit State Technical College</p>
               </div>
             </div>
           </div>

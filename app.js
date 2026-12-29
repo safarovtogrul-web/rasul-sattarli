@@ -5,10 +5,12 @@
     es: {
       replay: "Intro",
       skip: "Saltar →",
+      mosaicWelcome: "Bienvenido a mi portafolio",
       s1Loc: "Gandia, Valencia · España",
       s1Role: "Bartender · Bar Manager · Barista",
       s1Cue: "Explorar portfolio",
       s2Title: "Coctelería",
+      s2Sub: "Ejemplos de cócteles elaborados por mí en barra",
       s3Title: "En Barra",
       r1Title: "Coctelería",
       s4Title: "Café de Especialidad",
@@ -56,10 +58,12 @@
     en: {
       replay: "Intro",
       skip: "Skip →",
+      mosaicWelcome: "Welcome to my portfolio",
       s1Loc: "Gandia, Valencia · Spain",
       s1Role: "Bartender · Bar Manager · Barista",
       s1Cue: "Explore portfolio",
       s2Title: "Cocktails",
+      s2Sub: "Examples of cocktails crafted by me behind the bar",
       s3Title: "Behind the Bar",
       r1Title: "Cocktails",
       s4Title: "Specialty Coffee",
@@ -160,10 +164,13 @@
   dockTrack.addEventListener("pointerleave", () => {
     dockHover.classList.remove("is-visible");
   });
-  window.addEventListener("resize", () => syncDockIndicator(true));
+  window.addEventListener("resize", () => {
+    syncDockIndicator(true);
+    if (introRunning) computeTileDispersionVectors();
+  });
 
   /* =====================================================================
-     3-SECOND LIVING PUZZLE MOSAIC -> 60FPS DISPERSION
+     3-SECOND LIVING PUZZLE MOSAIC -> ZERO-JANK 60/120FPS GPU DISPERSION
      ===================================================================== */
   function computeTileDispersionVectors() {
     const rectBox = mosaicRect.getBoundingClientRect();
@@ -174,12 +181,14 @@
       const vx = (b.left + b.width / 2) - cx;
       const vy = (b.top + b.height / 2) - cy;
       const dist = Math.hypot(vx, vy) || 1;
-      const factor = 1.4 + (idx % 3) * 0.16;
-      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 210)) + "px");
-      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 160)) + "px");
-      tile.style.setProperty("--delay", Math.min(idx * 12, 100) + "ms");
+      const factor = 1.38 + (idx % 3) * 0.14;
+      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 195)) + "px");
+      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 150)) + "px");
+      tile.style.setProperty("--delay", Math.min(idx * 6, 48) + "ms");
     });
   }
+
+  let warmTimer = null;
 
   function startIntro() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -188,8 +197,11 @@
     }
     clearTimeout(introTimer);
     clearTimeout(cleanupTimer);
+    clearTimeout(warmTimer);
     introRunning = true;
 
+    // Reset to spread 0 BEFORE dispersion so ZERO layout/DOM writes happen mid-animation
+    goToSpread(0, true);
     document.body.classList.add("intro-active");
     mosaicStage.classList.remove("is-done", "is-dispersing");
     mosaicProgress.classList.remove("running");
@@ -199,7 +211,10 @@
       v.play().catch(() => {});
     });
 
+    // Pre-compute dispersion vectors and dock coordinates 3s BEFORE dispersion starts!
     requestAnimationFrame(() => {
+      computeTileDispersionVectors();
+      syncDockIndicator(true);
       requestAnimationFrame(() => {
         mosaicProgress.classList.add("running");
       });
@@ -238,21 +253,20 @@
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
-    mosaicStage.querySelectorAll("video").forEach(v => v.pause());
-    computeTileDispersionVectors();
+    // Pure compositor class toggles ONLY — zero getBoundingClientRect, zero offsetWidth, zero video.pause stall!
     mosaicStage.classList.add("is-dispersing");
 
     setTimeout(() => {
       document.body.classList.remove("intro-active");
-      goToSpread(0, true);
-    }, 180);
+    }, 110);
 
     cleanupTimer = setTimeout(() => {
       mosaicStage.classList.add("is-done");
+      mosaicStage.querySelectorAll("video").forEach(v => v.pause());
       introRunning = false;
-      // Silently pre-buffer En Barra videos once intro is complete so entering En Barra is instant
-      warmUpBarVideos();
-    }, 780);
+      // Delay video pre-buffer until after GPU layers are freed for locked 60fps
+      warmTimer = setTimeout(warmUpBarVideos, 140);
+    }, 680);
   }
 
   function finishIntroImmediate() {
@@ -287,17 +301,13 @@
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
 
-    // Pre-roll En Barra videos silently while on Coctelería (idx 1) OR actively on En Barra (idx 2).
-    // Because .spread-videos stays compositor-visible (opacity: 0), frames are already moving
-    // the exact millisecond the user enters En Barra — zero frozen start frame!
+    // Pre-roll ALL 3 En Barra videos silently while on Coctelería (idx 1) OR actively on En Barra (idx 2)
+    // on both desktop AND mobile so all 3 move live simultaneously with zero paused frame!
     const shouldPreRoll = (clamped === 1 || clamped === 2);
     if (shouldPreRoll) warmUpBarVideos();
 
     document.querySelectorAll("#s3Reels video").forEach(v => {
-      const col = v.closest(".reel-col");
-      const isMobile = window.innerWidth <= 860;
-      const isActiveCol = !isMobile || clamped === 2 || (col && col.classList.contains("is-mobile-active"));
-      if (shouldPreRoll && isActiveCol) {
+      if (shouldPreRoll) {
         ensureVideoLoaded(v);
         if (v.paused) v.play().catch(() => {});
       } else {
@@ -398,7 +408,7 @@
   document.getElementById("drinkPrev").addEventListener("click", () => selectDrink(currentDrink - 1));
   document.getElementById("drinkNext").addEventListener("click", () => selectDrink(currentDrink + 1));
 
-  // Spread 3: Videos
+  // Spread 3: Videos (tap to pause/play individual reel)
   document.querySelectorAll("[data-video-toggle]").forEach(box => {
     box.addEventListener("click", () => {
       const v = box.querySelector("video");
@@ -406,22 +416,6 @@
       ensureVideoLoaded(v);
       if (v.paused) v.play().catch(() => {});
       else v.pause();
-    });
-  });
-
-  document.querySelectorAll("[data-reel-idx]").forEach(tab => {
-    tab.addEventListener("click", () => {
-      const idx = tab.getAttribute("data-reel-idx");
-      document.querySelectorAll("[data-reel-idx]").forEach(b => b.classList.toggle("active", b === tab));
-      document.querySelectorAll("[data-reel-col]").forEach(col => {
-        const active = col.getAttribute("data-reel-col") === idx;
-        col.classList.toggle("is-mobile-active", active);
-        const v = col.querySelector("video");
-        if (v && active) {
-          ensureVideoLoaded(v);
-          if (v.paused) v.play().catch(() => {});
-        }
-      });
     });
   });
 
