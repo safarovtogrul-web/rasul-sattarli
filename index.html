@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Rasul Sattarli — Bartender &amp; Barista</title>
-  <meta name="description" content="Portafolio de Rasul Sattarli: coctelería, gestión de barra y café de especialidad. Gandia · Valencia. Disponible desde el 13 de enero.">
+  <meta name="description" content="Portafolio de Rasul Sattarli: coctelería, gestión de barra y café de especialidad. Gandia · Comunitat Valenciana.">
   <meta property="og:title" content="Rasul Sattarli — Bartender &amp; Barista">
   <meta property="og:description" content="Coctelería, gestión de barra y café de especialidad. Gandia · Valencia.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://safarovtogrul-web.github.io/rasul-sattarli/">
   <meta property="og:image" content="https://safarovtogrul-web.github.io/rasul-sattarli/assets/img/og-cover.jpg">
-  <meta name="theme-color" content="#0D0907">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23120B08'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23D6A874' font-family='Georgia,serif' font-size='28'%3ERS%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#F4F3EF">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141615'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F4F3EF' font-family='Georgia,serif' font-size='28'%3ERS%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,18 +19,15 @@
 </head>
 <body class="intro-active">
 
-  <!-- Warm backlit wine & spirits bar-vitrin atmosphere (pre-blurred, zero GPU blur lag) -->
-  <div class="bar-backdrop" aria-hidden="true">
-    <div class="bar-photo"></div>
-    <div class="bar-gradient"></div>
-  </div>
+  <!-- Soft sunlit mineral daylight atmosphere (100% CSS, zero GPU blur lag) -->
+  <div class="daylight-bg" aria-hidden="true"></div>
 
   <!-- ===================================================================
        3-SECOND LIVING PUZZLE MOSAIC -> KINETIC DISPERSION
        =================================================================== -->
   <section id="mosaic-stage" class="mosaic-stage" aria-label="Apertura visual">
     <div class="mosaic-rect" id="mosaicRect">
-      <!-- Lightweight fast-decode moving videos at the center -->
+      <!-- Moving videos at the core -->
       <div class="m-tile m-vid-1">
         <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/intro-mixing.mp4"></video>
       </div>
@@ -67,7 +64,7 @@
   </section>
 
   <!-- ===================================================================
-       UNIFIED CENTERED SINGLE-VIEWPORT FOLIO
+       LIGHT, AIRY SINGLE-VIEWPORT FOLIO WITH FLUID SPRING DOCK
        =================================================================== -->
   <div id="folio" class="folio" aria-live="polite">
 
@@ -75,12 +72,12 @@
       <div class="top-inner">
         <button type="button" class="brand-mark serif" id="brandHome" aria-label="Ir a portada">Rasul Sattarli</button>
         <div class="top-actions">
-          <button type="button" class="top-text-btn" id="replayIntro" aria-label="Ver apertura de nuevo">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <button type="button" class="top-ghost-btn" id="replayIntro" aria-label="Ver apertura de nuevo">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
             <span data-i18n="replay">Intro</span>
           </button>
-          <span class="top-sep" aria-hidden="true"></span>
-          <div class="lang-switch" role="group" aria-label="Idioma">
+          <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma">
+            <span class="lang-slider" id="langSlider" aria-hidden="true"></span>
             <button type="button" class="lang-btn active" data-lang="es">ES</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
           </div>
@@ -94,27 +91,16 @@
       <article class="spread is-active" data-index="0" aria-label="Portada">
         <div class="spread-box s1-grid">
           <div class="s1-copy">
+            <div class="s1-loc">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span data-i18n="s1Loc">Gandia, Valencia · España</span>
+            </div>
             <h1 class="s1-title serif">Rasul Sattarli</h1>
             <p class="s1-role" data-i18n="s1Role">Bartender · Bar Manager · Barista</p>
 
-            <div class="detail-list">
-              <div class="detail-row">
-                <span class="detail-k" data-i18n="d1k">Ubicación</span>
-                <span class="detail-v" data-i18n="d1v">Gandia, Valencia · Permiso 13 enero</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-k" data-i18n="d2k">Experiencia</span>
-                <span class="detail-v" data-i18n="d2v">5+ años · Hygge.rest, Five Baku, Vanilla Waffle</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-k" data-i18n="d3k">Certificado</span>
-                <span class="detail-v" data-i18n="d3v">Turisme Comunitat Valenciana · CdT Gandia</span>
-              </div>
-            </div>
-
-            <button type="button" class="editorial-btn" data-go="1">
+            <button type="button" class="craft-btn craft-btn-primary" data-go="1">
               <span data-i18n="s1Cue">Explorar portfolio</span>
-              <span class="btn-arrow">→</span>
+              <svg class="btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
           </div>
 
@@ -135,13 +121,15 @@
             <div class="s2-stage">
               <div class="s2-featured-wrap" id="s2FeaturedWrap">
                 <img id="s2MainImg" src="./assets/img/cocktail-berry-icebowl.webp" alt="Frutos Rojos" decoding="async">
+                <button type="button" class="photo-nav photo-nav-prev" id="drinkPrev" aria-label="Cóctel anterior">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="photo-nav photo-nav-next" id="drinkNext" aria-label="Cóctel siguiente">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
               </div>
               <div class="s2-caption-bar">
                 <h3 class="s2-drink-title serif" id="s2MainTitle">Frutos Rojos</h3>
-                <div class="s2-mini-nav">
-                  <button type="button" class="sq-btn" id="drinkPrev" aria-label="Anterior">←</button>
-                  <button type="button" class="sq-btn" id="drinkNext" aria-label="Siguiente">→</button>
-                </div>
               </div>
             </div>
 
@@ -152,15 +140,15 @@
         </div>
       </article>
 
-      <!-- SPREAD 3 — EN BARRA (Lazy-Loaded HD Looping Videos) -->
-      <article class="spread" data-index="2" aria-label="En Barra">
+      <!-- SPREAD 3 — EN BARRA (Pre-rolled HD Videos for Zero-Freeze Entry) -->
+      <article class="spread spread-videos" id="spreadVideos" data-index="2" aria-label="En Barra">
         <div class="spread-box spread-centered">
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s3Title">En Barra</h2>
             <div class="s3-mobile-tabs" id="s3MobileTabs" role="tablist" aria-label="Vídeos">
-              <button type="button" class="tab-underline active" data-reel-idx="0" data-i18n="r1Title">Coctelería</button>
-              <button type="button" class="tab-underline" data-reel-idx="1">V60</button>
-              <button type="button" class="tab-underline" data-reel-idx="2">La Marzocco</button>
+              <button type="button" class="seg-tab active" data-reel-idx="0" data-i18n="r1Title">Coctelería</button>
+              <button type="button" class="seg-tab" data-reel-idx="1">V60</button>
+              <button type="button" class="seg-tab" data-reel-idx="2">La Marzocco</button>
             </div>
           </div>
 
@@ -223,17 +211,17 @@
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s5Title">Trayectoria</h2>
             <div class="s5-mobile-switch" id="s5MobileSwitch">
-              <button type="button" class="tab-underline active" data-s5-pane="exp" data-i18n="s5TabExp">Experiencia</button>
-              <button type="button" class="tab-underline" data-s5-pane="cert" data-i18n="s5TabCert">Certificado</button>
+              <button type="button" class="seg-tab active" data-s5-pane="exp" data-i18n="s5TabExp">Experiencia</button>
+              <button type="button" class="seg-tab" data-s5-pane="cert" data-i18n="s5TabCert">Certificado</button>
             </div>
           </div>
 
           <div class="s5-grid">
-            <div class="panel s5-exp-col is-mobile-active" data-s5-col="exp">
+            <div class="surface-card s5-exp-col is-mobile-active" data-s5-col="exp">
               <div class="ledger" id="s5Ledger"></div>
             </div>
 
-            <div class="panel s5-cred-col" data-s5-col="cert">
+            <div class="surface-card s5-cred-col" data-s5-col="cert">
               <div class="cred-block">
                 <div class="cred-label" data-i18n="certLabel">Certificado oficial</div>
                 <h3 class="cred-title serif" data-i18n="certTitle">Coctelería para Eventos</h3>
@@ -255,21 +243,22 @@
         </div>
       </article>
 
-      <!-- SPREAD 6 — CONTACTO (ONLY PLACE WITH CONTACT INFO + CV PDF) -->
+      <!-- SPREAD 6 — CONTACTO -->
       <article class="spread" data-index="5" aria-label="Contacto">
         <div class="spread-box s6-grid">
           <div class="s6-portrait-wrap">
             <img src="./assets/img/portrait-bar.webp" alt="Rasul Sattarli detrás de la barra" loading="lazy" decoding="async">
           </div>
           <div class="s6-copy">
-            <h2 class="s6-title serif" data-i18n="s6Title">Contacto</h2>
-            <p class="s6-note" data-i18n="s6Note">Disponible para entrevista o prueba de barra a partir del 13 de enero en Gandia y Valencia.</p>
+            <div class="s6-intro">
+              <h2 class="s6-title serif" data-i18n="s6Title">Contacto</h2>
+              <p class="s6-note" data-i18n="s6Note">Disponible para entrevistas y pruebas de barra en Gandia y Valencia.</p>
+            </div>
 
             <div class="contact-stack">
-              <a id="ctaWa" class="editorial-btn editorial-btn-solid" href="https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo." target="_blank" rel="noopener">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <a id="ctaWa" class="craft-btn craft-btn-primary" href="https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo." target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                 <span data-i18n="ctaWa">Escribir por WhatsApp</span>
-                <span class="btn-arrow">↗</span>
               </a>
 
               <div class="contact-lines">
@@ -283,8 +272,8 @@
                 </a>
               </div>
 
-              <a class="cv-link" href="./Rasul_Sattarli_CV_2026.pdf" download="Rasul_Sattarli_CV_2026.pdf">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <a class="craft-btn craft-btn-secondary" href="./Rasul_Sattarli_CV_2026.pdf" download="Rasul_Sattarli_CV_2026.pdf">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span data-i18n="ctaCv">Descargar CV en PDF</span>
               </a>
             </div>
@@ -294,36 +283,55 @@
 
     </main>
 
-    <!-- Symmetrical Centered Bottom Navigation -->
-    <footer class="folio-bottom">
-      <div class="folio-progress-rail" aria-hidden="true">
-        <div class="folio-progress-bar" id="folioProgressBar"></div>
-      </div>
+    <!-- =================================================================
+         FLOATING FLUID-MORPHING SPRING DOCK (Senior Design-Engineer Craft)
+         ================================================================= -->
+    <div class="dock-wrap">
+      <nav class="fluid-dock" id="fluidDock" aria-label="Navegación">
+        <button type="button" class="dock-arrow" id="prevSpread" aria-label="Anterior" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
 
-      <div class="bottom-inner">
-        <button type="button" class="sq-btn" id="prevSpread" aria-label="Anterior" disabled>←</button>
+        <div class="dock-track" id="dockTrack">
+          <div class="dock-hover" id="dockHover" aria-hidden="true"></div>
+          <div class="dock-indicator" id="dockIndicator" aria-hidden="true"></div>
 
-        <nav class="spine-links" id="spineLinks" aria-label="Secciones">
-          <button type="button" class="s-link is-active" data-go="0" data-i18n="nav0">Portada</button>
-          <button type="button" class="s-link" data-go="1" data-i18n="nav1">Coctelería</button>
-          <button type="button" class="s-link" data-go="2" data-i18n="nav2">En Barra</button>
-          <button type="button" class="s-link" data-go="3" data-i18n="nav3">Café</button>
-          <button type="button" class="s-link" data-go="4" data-i18n="nav4">Trayectoria</button>
-          <button type="button" class="s-link" data-go="5" data-i18n="nav5">Contacto</button>
-        </nav>
+          <button type="button" class="dock-item is-active" data-go="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            <span class="dock-label" data-i18n="nav0">Portada</span>
+          </button>
 
-        <div class="mobile-bars" id="mobileBars" aria-hidden="true">
-          <button type="button" class="mbar is-active" data-go="0"></button>
-          <button type="button" class="mbar" data-go="1"></button>
-          <button type="button" class="mbar" data-go="2"></button>
-          <button type="button" class="mbar" data-go="3"></button>
-          <button type="button" class="mbar" data-go="4"></button>
-          <button type="button" class="mbar" data-go="5"></button>
+          <button type="button" class="dock-item" data-go="1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>
+            <span class="dock-label" data-i18n="nav1">Coctelería</span>
+          </button>
+
+          <button type="button" class="dock-item" data-go="2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span class="dock-label" data-i18n="nav2">En Barra</span>
+          </button>
+
+          <button type="button" class="dock-item" data-go="3">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+            <span class="dock-label" data-i18n="nav3">Café</span>
+          </button>
+
+          <button type="button" class="dock-item" data-go="4">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="6" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span class="dock-label" data-i18n="nav4">Trayectoria</span>
+          </button>
+
+          <button type="button" class="dock-item" data-go="5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="dock-label" data-i18n="nav5">Contacto</span>
+          </button>
         </div>
 
-        <button type="button" class="sq-btn" id="nextSpread" aria-label="Siguiente">→</button>
-      </div>
-    </footer>
+        <button type="button" class="dock-arrow" id="nextSpread" aria-label="Siguiente">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </nav>
+    </div>
   </div>
 
   <!-- Minimal Lightbox -->

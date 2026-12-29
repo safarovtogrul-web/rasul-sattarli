@@ -5,13 +5,8 @@
     es: {
       replay: "Intro",
       skip: "Saltar →",
+      s1Loc: "Gandia, Valencia · España",
       s1Role: "Bartender · Bar Manager · Barista",
-      d1k: "Ubicación",
-      d1v: "Gandia, Valencia · Permiso 13 enero",
-      d2k: "Experiencia",
-      d2v: "5+ años · Hygge.rest, Five Baku, Vanilla Waffle",
-      d3k: "Certificado",
-      d3v: "Turisme Comunitat Valenciana · CdT Gandia",
       s1Cue: "Explorar portfolio",
       s2Title: "Coctelería",
       s3Title: "En Barra",
@@ -30,7 +25,7 @@
       langVal: "Español · Turco · Azerí · Inglés · Ruso",
       eduHead: "Formación",
       s6Title: "Contacto",
-      s6Note: "Disponible para entrevista o prueba de barra a partir del 13 de enero en Gandia y Valencia.",
+      s6Note: "Disponible para entrevistas y pruebas de barra en Gandia y Valencia.",
       ctaWa: "Escribir por WhatsApp",
       lblPhone: "Teléfono",
       ctaCv: "Descargar CV en PDF",
@@ -45,7 +40,7 @@
         { img: "./assets/img/cocktail-redcurrant-tiki.webp", t: "Grosella & Lima" },
         { img: "./assets/img/cocktail-affair-in-bloom.webp", t: "Affair in Bloom" },
         { img: "./assets/img/cocktail-spritz-lineup.webp", t: "Spritz Botánicos" },
-        { img: "./assets/img/cocktail-fresh-trio.webp", t: "Trío Sin Alcohol" }
+        { img: "./assets/img/cocktail-fresh-trio.webp", t: "Trío Sin Alcohol", contain: true }
       ],
       experience: [
         { d: "Sep 2025 – Ene 2026", r: "Bartender", v: "Five Baku" },
@@ -61,13 +56,8 @@
     en: {
       replay: "Intro",
       skip: "Skip →",
+      s1Loc: "Gandia, Valencia · Spain",
       s1Role: "Bartender · Bar Manager · Barista",
-      d1k: "Location",
-      d1v: "Gandia, Valencia · Work permit Jan 13",
-      d2k: "Experience",
-      d2v: "5+ years · Hygge.rest, Five Baku, Vanilla Waffle",
-      d3k: "Certificate",
-      d3v: "Turisme Comunitat Valenciana · CdT Gandia",
       s1Cue: "Explore portfolio",
       s2Title: "Cocktails",
       s3Title: "Behind the Bar",
@@ -86,7 +76,7 @@
       langVal: "Spanish · Turkish · Azerbaijani · English · Russian",
       eduHead: "Training",
       s6Title: "Contact",
-      s6Note: "Available for interviews or trial shifts from January 13 across Gandia and Valencia.",
+      s6Note: "Available for interviews and trial shifts in Gandia and Valencia.",
       ctaWa: "Message on WhatsApp",
       lblPhone: "Phone",
       ctaCv: "Download CV (PDF)",
@@ -101,7 +91,7 @@
         { img: "./assets/img/cocktail-redcurrant-tiki.webp", t: "Red Currant & Lime" },
         { img: "./assets/img/cocktail-affair-in-bloom.webp", t: "Affair in Bloom" },
         { img: "./assets/img/cocktail-spritz-lineup.webp", t: "Botanical Spritz" },
-        { img: "./assets/img/cocktail-fresh-trio.webp", t: "Zero-Proof Trio" }
+        { img: "./assets/img/cocktail-fresh-trio.webp", t: "Zero-Proof Trio", contain: true }
       ],
       experience: [
         { d: "Sep 2025 – Jan 2026", r: "Bartender", v: "Five Baku" },
@@ -129,12 +119,52 @@
   const mosaicProgress = document.getElementById("mosaicProgress");
   const skipIntroBtn = document.getElementById("skipIntro");
   const spreads = Array.from(document.querySelectorAll(".spread"));
-  const spineLinks = Array.from(document.querySelectorAll("#spineLinks .s-link"));
-  const mobileBars = Array.from(document.querySelectorAll("#mobileBars .mbar"));
-  const progressBar = document.getElementById("folioProgressBar");
+  const dockTrack = document.getElementById("dockTrack");
+  const dockItems = Array.from(document.querySelectorAll("#dockTrack .dock-item"));
+  const dockIndicator = document.getElementById("dockIndicator");
+  const dockHover = document.getElementById("dockHover");
   const prevBtn = document.getElementById("prevSpread");
   const nextBtn = document.getElementById("nextSpread");
+  const langSwitch = document.getElementById("langSwitch");
 
+  /* =====================================================================
+     FLUID SPRING INDICATOR ENGINE (Measures Active Tab & Glides Smoothly)
+     ===================================================================== */
+  function syncDockIndicator(instant) {
+    const active = dockItems[currentSpread];
+    if (!active) return;
+    if (instant) {
+      dockIndicator.style.transition = "none";
+    }
+    dockIndicator.style.width = active.offsetWidth + "px";
+    dockIndicator.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    if (instant) {
+      // Force reflow then re-enable spring transition
+      void dockIndicator.offsetWidth;
+      dockIndicator.style.transition = "";
+    }
+  }
+
+  // Magnetic hover halo tracking across dock items
+  dockItems.forEach(item => {
+    item.addEventListener("pointerenter", () => {
+      if (item.classList.contains("is-active")) {
+        dockHover.classList.remove("is-visible");
+        return;
+      }
+      dockHover.style.width = item.offsetWidth + "px";
+      dockHover.style.transform = `translate3d(${item.offsetLeft}px, 0, 0)`;
+      dockHover.classList.add("is-visible");
+    });
+  });
+  dockTrack.addEventListener("pointerleave", () => {
+    dockHover.classList.remove("is-visible");
+  });
+  window.addEventListener("resize", () => syncDockIndicator(true));
+
+  /* =====================================================================
+     3-SECOND LIVING PUZZLE MOSAIC -> 60FPS DISPERSION
+     ===================================================================== */
   function computeTileDispersionVectors() {
     const rectBox = mosaicRect.getBoundingClientRect();
     const cx = rectBox.left + rectBox.width / 2;
@@ -178,23 +208,50 @@
     introTimer = setTimeout(disperseIntro, 3000);
   }
 
+  let barVideosWarmed = false;
+  function bindVideoState(v) {
+    if (v.dataset.bound) return;
+    v.dataset.bound = "1";
+    const col = v.closest(".reel-col");
+    const btn = col && col.querySelector(".reel-btn");
+    v.addEventListener("playing", () => { if (btn) btn.textContent = "❚❚"; });
+    v.addEventListener("pause", () => { if (btn) btn.textContent = "▶"; });
+  }
+
+  function ensureVideoLoaded(v) {
+    bindVideoState(v);
+    if (!v.getAttribute("src") && v.dataset.src) {
+      v.preload = "auto";
+      v.src = v.dataset.src;
+      v.load();
+    }
+  }
+
+  function warmUpBarVideos() {
+    if (barVideosWarmed) return;
+    barVideosWarmed = true;
+    document.querySelectorAll("#s3Reels video").forEach(v => {
+      ensureVideoLoaded(v);
+    });
+  }
+
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
-
-    // Pause intro decoders immediately before animating so dispersion stays silky 60fps
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
     computeTileDispersionVectors();
     mosaicStage.classList.add("is-dispersing");
 
     setTimeout(() => {
       document.body.classList.remove("intro-active");
-      goToSpread(0);
+      goToSpread(0, true);
     }, 180);
 
     cleanupTimer = setTimeout(() => {
       mosaicStage.classList.add("is-done");
       introRunning = false;
+      // Silently pre-buffer En Barra videos once intro is complete so entering En Barra is instant
+      warmUpBarVideos();
     }, 780);
   }
 
@@ -203,47 +260,48 @@
     document.body.classList.remove("intro-active");
     mosaicStage.classList.add("is-done");
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
+    syncDockIndicator(true);
+    warmUpBarVideos();
   }
 
   skipIntroBtn.addEventListener("click", disperseIntro);
   document.getElementById("replayIntro").addEventListener("click", startIntro);
 
-  function ensureVideoLoaded(v) {
-    if (!v.getAttribute("src") && v.dataset.src) {
-      v.src = v.dataset.src;
-      v.load();
-    }
-  }
-
-  function goToSpread(idx) {
+  /* =====================================================================
+     SPREAD NAVIGATION (Wheel, Swipe, Dock Click, Keyboard 1-6 & Arrows)
+     ===================================================================== */
+  function goToSpread(idx, instantDock) {
     const clamped = Math.max(0, Math.min(spreads.length - 1, idx));
     currentSpread = clamped;
 
     spreads.forEach((sp, i) => {
       sp.classList.toggle("is-active", i === clamped);
       sp.classList.toggle("is-prev", i < clamped);
+      sp.inert = (i !== clamped);
     });
 
-    spineLinks.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
-    mobileBars.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
-    progressBar.style.transform = `scaleX(${((clamped + 1) / spreads.length).toFixed(4)})`;
+    dockItems.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
+    dockHover.classList.remove("is-visible");
+    requestAnimationFrame(() => syncDockIndicator(!!instantDock));
 
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
 
-    // Lazy-load & play Spread 3 HD videos ONLY when Spread 3 is active
+    // Pre-roll En Barra videos silently while on Coctelería (idx 1) OR actively on En Barra (idx 2).
+    // Because .spread-videos stays compositor-visible (opacity: 0), frames are already moving
+    // the exact millisecond the user enters En Barra — zero frozen start frame!
+    const shouldPreRoll = (clamped === 1 || clamped === 2);
+    if (shouldPreRoll) warmUpBarVideos();
+
     document.querySelectorAll("#s3Reels video").forEach(v => {
-      if (clamped === 2) {
-        const col = v.closest(".reel-col");
-        const isMobile = window.innerWidth <= 860;
-        if (!isMobile || (col && col.classList.contains("is-mobile-active"))) {
-          ensureVideoLoaded(v);
-          v.play().catch(() => {});
-          const btn = col && col.querySelector(".reel-btn");
-          if (btn) btn.textContent = "❚❚";
-        }
+      const col = v.closest(".reel-col");
+      const isMobile = window.innerWidth <= 860;
+      const isActiveCol = !isMobile || clamped === 2 || (col && col.classList.contains("is-mobile-active"));
+      if (shouldPreRoll && isActiveCol) {
+        ensureVideoLoaded(v);
+        if (v.paused) v.play().catch(() => {});
       } else {
-        v.pause();
+        if (!v.paused) v.pause();
       }
     });
   }
@@ -262,7 +320,7 @@
     if (Math.abs(delta) < 18 || wheelLocked) return;
     wheelLocked = true;
     goToSpread(delta > 0 ? currentSpread + 1 : currentSpread - 1);
-    setTimeout(() => { wheelLocked = false; }, 560);
+    setTimeout(() => { wheelLocked = false; }, 520);
   }, { passive: true });
 
   let touchStartX = 0, touchStartY = 0, touchIgnore = false;
@@ -291,6 +349,7 @@
     if (introRunning || lb.classList.contains("open")) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") goToSpread(currentSpread + 1);
     else if (e.key === "ArrowLeft" || e.key === "PageUp") goToSpread(currentSpread - 1);
+    else if (e.key >= "1" && e.key <= "6") goToSpread(Number(e.key) - 1);
   });
 
   // Spread 2: Cocktail Showcase
@@ -329,6 +388,7 @@
       s2MainImg.src = d.img;
       s2MainImg.alt = d.t;
       s2MainTitle.textContent = d.t;
+      s2Wrap.classList.toggle("is-contain", !!d.contain);
       s2Wrap.classList.remove("is-swapping");
     };
     if (instant) apply();
@@ -342,11 +402,10 @@
   document.querySelectorAll("[data-video-toggle]").forEach(box => {
     box.addEventListener("click", () => {
       const v = box.querySelector("video");
-      const btn = box.querySelector(".reel-btn");
       if (!v) return;
       ensureVideoLoaded(v);
-      if (v.paused) { v.play().catch(() => {}); if (btn) btn.textContent = "❚❚"; }
-      else { v.pause(); if (btn) btn.textContent = "▶"; }
+      if (v.paused) v.play().catch(() => {});
+      else v.pause();
     });
   });
 
@@ -358,9 +417,9 @@
         const active = col.getAttribute("data-reel-col") === idx;
         col.classList.toggle("is-mobile-active", active);
         const v = col.querySelector("video");
-        if (v) {
-          if (active) { ensureVideoLoaded(v); v.play().catch(() => {}); }
-          else v.pause();
+        if (v && active) {
+          ensureVideoLoaded(v);
+          if (v.paused) v.play().catch(() => {});
         }
       });
     });
@@ -401,11 +460,12 @@
     });
   });
 
-  // Language Engine
+  // Language Engine (re-measures sliding dock widths cleanly!)
   function applyLanguage(newLang) {
     lang = newLang;
     const t = I18N[lang];
     document.documentElement.lang = lang;
+    langSwitch.setAttribute("data-active", lang);
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
       if (key.startsWith("nav")) {
@@ -419,6 +479,7 @@
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();
+    requestAnimationFrame(() => syncDockIndicator(true));
   }
 
   document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -430,5 +491,8 @@
   });
 
   applyLanguage("es");
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncDockIndicator(true));
+  }
   startIntro();
 })();
