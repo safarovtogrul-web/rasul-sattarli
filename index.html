@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rasul Sattarli — Bartender, Bar Manager &amp; Barista de Especialidad</title>
+  <meta name="description" content="Portafolio profesional de Rasul Sattarli: coctelería de autor, gestión de barra y café de especialidad. Certificado por Turisme Comunitat Valenciana (CdT Gandia). Disponible en España desde el 13 de enero.">
+  <meta property="og:title" content="Rasul Sattarli — Bartender &amp; Specialty Barista">
+  <meta property="og:description" content="Coctelería de autor, café de especialidad y 5+ años de oficio detrás de la barra. Gandia · Comunitat Valenciana.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://safarovtogrul-web.github.io/rasul-sattarli/">
+  <meta property="og:image" content="https://safarovtogrul-web.github.io/rasul-sattarli/assets/img/og-cover.jpg">
+  <meta name="theme-color" content="#0D0C0B">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121110'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23C99A52' font-family='Georgia,serif' font-size='28' letter-spacing='1'%3ERS%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="intro-active" data-theme="paper">
+
+  <!-- Subtle analog paper / film grain -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ===================================================================
+       ACT I & II: 3-SECOND LIVING PUZZLE MOSAIC -> KINETIC DISPERSION
+       =================================================================== -->
+  <section id="mosaic-stage" class="mosaic-stage" aria-label="Apertura visual">
+    <div class="mosaic-rect" id="mosaicRect">
+      <!-- Center Moving Videos (Live, Muted, Loop) -->
+      <div class="m-tile m-vid-1" data-tile="vid1">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/bar-mixing-bw.mp4"></video>
+      </div>
+      <div class="m-tile m-vid-2" data-tile="vid2">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/coffee-v60-pourover-poster.jpg" src="./assets/vid/coffee-v60-pourover.mp4"></video>
+      </div>
+      <div class="m-tile m-vid-3" data-tile="vid3">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/espresso-lamarzocco-poster.jpg" src="./assets/vid/espresso-lamarzocco.mp4"></video>
+      </div>
+
+      <!-- Surrounding Interlocking Puzzle Photos -->
+      <div class="m-tile m-p1" data-tile="p1"><img src="./assets/img/cocktail-berry-icebowl.webp" alt=""></div>
+      <div class="m-tile m-p2" data-tile="p2"><img src="./assets/img/cocktail-physalis-tiki.webp" alt=""></div>
+      <div class="m-tile m-p3" data-tile="p3"><img src="./assets/img/cocktail-affair-in-bloom.webp" alt=""></div>
+      <div class="m-tile m-p4 is-anchor" data-tile="anchor"><img src="./assets/img/hero-shaker.webp" alt=""></div>
+      <div class="m-tile m-p5" data-tile="p5"><img src="./assets/img/coffee-five-tulip.webp" alt=""></div>
+      <div class="m-tile m-p6" data-tile="p6"><img src="./assets/img/cocktail-spritz-lineup.webp" alt=""></div>
+      <div class="m-tile m-p7" data-tile="p7"><img src="./assets/img/coffee-double-swan.webp" alt=""></div>
+      <div class="m-tile m-p8" data-tile="p8"><img src="./assets/img/cocktail-botanical-coupe.webp" alt=""></div>
+      <div class="m-tile m-p9" data-tile="p9"><img src="./assets/img/cocktail-fresh-trio.webp" alt=""></div>
+      <div class="m-tile m-p10" data-tile="p10"><img src="./assets/img/coffee-swan-closeup.webp" alt=""></div>
+      <div class="m-tile m-p11" data-tile="p11"><img src="./assets/img/cocktail-citrus-rim.webp" alt=""></div>
+      <div class="m-tile m-p12" data-tile="p12"><img src="./assets/img/cocktail-golden-pineapple.webp" alt=""></div>
+      <div class="m-tile m-p13" data-tile="p13"><img src="./assets/img/cocktail-redcurrant-tiki.webp" alt=""></div>
+    </div>
+
+    <div class="mosaic-footer">
+      <div class="mosaic-meta mono">
+        <span>RASUL SATTARLI</span>
+        <span class="sep">·</span>
+        <span id="mosaicCity">GANDIA, ESPAÑA</span>
+      </div>
+      <div class="mosaic-progress-track" aria-hidden="true">
+        <div class="mosaic-progress-fill" id="mosaicProgress"></div>
+      </div>
+      <button type="button" class="mosaic-skip mono" id="skipIntro">Saltar →</button>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       ACT III: SINGLE-VIEWPORT EDITORIAL FOLIO (ZERO ENDLESS SCROLLING)
+       =================================================================== -->
+  <div id="folio" class="folio" aria-live="polite">
+
+    <!-- Minimal Top Masthead (Zero Contact Repetition!) -->
+    <header class="folio-top">
+      <button type="button" class="brand-mark" id="brandHome" aria-label="Ir a portada">
+        <span class="brand-name">Rasul Sattarli</span>
+        <span class="brand-sub mono" data-i18n="topSub">BARTENDER · BARISTA</span>
+      </button>
+      <div class="top-actions">
+        <button type="button" class="replay-btn mono" id="replayIntro" title="Ver apertura de nuevo">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Intro</span>
+        </button>
+        <div class="lang-switch mono" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <span class="lang-div">/</span>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single-Viewport Spread Stage -->
+    <main class="spread-stage" id="spreadStage">
+
+      <!-- SPREAD 01 — PORTADA -->
+      <article class="spread is-active" data-index="0" data-theme="paper" aria-label="Portada">
+        <div class="s1-grid">
+          <div class="s1-copy">
+            <div class="kicker mono" data-i18n="s1Kicker">GANDIA · COMUNITAT VALENCIANA · PERMISO LABORAL 13 ENERO</div>
+            <h1 class="s1-title serif">Rasul<br><em>Sattarli</em></h1>
+            <p class="s1-subtitle serif" data-i18n="s1Sub">Bartender, Bar Manager y Barista de Especialidad.</p>
+            <p class="s1-lead" data-i18n="s1Lead">Cinco años detrás de la barra uniendo coctelería de autor, dirección operativa y café de especialidad. Certificado oficialmente en Coctelería para Eventos por Turisme Comunitat Valenciana.</p>
+            <div class="s1-metrics">
+              <div>
+                <div class="m-val serif">5+</div>
+                <div class="m-lbl mono" data-i18n="m1">Años en barra</div>
+              </div>
+              <div>
+                <div class="m-val serif">Bar Manager</div>
+                <div class="m-lbl mono">Hygge.rest</div>
+              </div>
+              <div>
+                <div class="m-val serif">CdT Gandia</div>
+                <div class="m-lbl mono" data-i18n="m3">Coctelería · Dic 2026</div>
+              </div>
+            </div>
+            <button type="button" class="turn-cue" data-go="1">
+              <span data-i18n="s1Cue">Pasar a la carta de coctelería</span>
+              <span class="cue-arrow">→</span>
+            </button>
+          </div>
+          <div class="s1-visual">
+            <figure class="s1-frame">
+              <img src="./assets/img/hero-shaker.webp" alt="Rasul Sattarli preparando cóctel con Boston shaker">
+              <figcaption class="mono">
+                <span data-i18n="s1CapL">FIG. 01 — SERVICIO DE BARRA</span>
+                <span data-i18n="s1CapR">BOSTON SHAKER</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- SPREAD 02 — COCTELERÍA DE AUTOR (Interactive 1-Screen Tasting Deck) -->
+      <article class="spread" data-index="1" data-theme="obsidian" aria-label="Coctelería de Autor">
+        <div class="s2-grid">
+          <div class="s2-stage">
+            <div class="s2-featured-wrap" id="s2FeaturedWrap">
+              <img id="s2MainImg" src="./assets/img/cocktail-berry-icebowl.webp" alt="Cóctel de autor">
+            </div>
+            <div class="s2-caption-bar">
+              <div>
+                <div class="s2-code mono" id="s2MainCode">N.º 01 / 09 · COCTELERÍA</div>
+                <h2 class="s2-drink-title serif" id="s2MainTitle">Frutos Rojos &amp; Copa de Hielo</h2>
+                <p class="s2-drink-note" id="s2MainNote">Highball acanalado · Copa tallada en hielo, arándanos frescos y menta</p>
+              </div>
+              <div class="s2-mini-nav">
+                <button type="button" id="drinkPrev" aria-label="Cóctel anterior">←</button>
+                <button type="button" id="drinkNext" aria-label="Cóctel siguiente">→</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s2-selector">
+            <div class="s2-sel-head">
+              <span class="kicker-gold mono" data-i18n="s2Kicker">CARTA VISUAL · 09 ELABORACIONES</span>
+              <h2 class="s2-sel-title serif" data-i18n="s2Title">Coctelería de Autor</h2>
+            </div>
+            <div class="s2-thumbs" id="s2Thumbs" role="listbox" aria-label="Seleccionar cóctel"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SPREAD 03 — EN BARRA · VÍDEO EN VIVO (3 Real Looping Films) -->
+      <article class="spread" data-index="2" data-theme="obsidian" aria-label="En Barra — Vídeos">
+        <div class="s3-wrap">
+          <div class="s3-head">
+            <div>
+              <div class="kicker-gold mono" data-i18n="s3Kicker">EN MOVIMIENTO · SERVICIO REAL</div>
+              <h2 class="s3-title serif" data-i18n="s3Title">Detrás de la Barra</h2>
+            </div>
+            <div class="s3-mobile-tabs mono" id="s3MobileTabs" role="tablist" aria-label="Seleccionar vídeo">
+              <button type="button" class="s3-tab active" data-reel-idx="0">01 · Coctelería</button>
+              <button type="button" class="s3-tab" data-reel-idx="1">02 · V60</button>
+              <button type="button" class="s3-tab" data-reel-idx="2">03 · La Marzocco</button>
+            </div>
+          </div>
+
+          <div class="s3-reels" id="s3Reels">
+            <div class="reel-col is-mobile-active" data-reel-col="0">
+              <div class="reel-box" data-video-toggle>
+                <video muted loop playsinline preload="metadata" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/bar-mixing-bw.mp4"></video>
+                <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
+              </div>
+              <div class="reel-meta">
+                <span class="mono reel-num">01 · COCTELERÍA</span>
+                <h3 class="serif" data-i18n="r1Title">Ritmo &amp; Precisión</h3>
+                <p data-i18n="r1Desc">Preparación en barra con Boston shaker y medidor.</p>
+              </div>
+            </div>
+
+            <div class="reel-col" data-reel-col="1">
+              <div class="reel-box" data-video-toggle>
+                <video muted loop playsinline preload="metadata" poster="./assets/vid/coffee-v60-pourover-poster.jpg" src="./assets/vid/coffee-v60-pourover.mp4"></video>
+                <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
+              </div>
+              <div class="reel-meta">
+                <span class="mono reel-num">02 · FILTRO MANUAL</span>
+                <h3 class="serif" data-i18n="r2Title">Extracción V60</h3>
+                <p data-i18n="r2Desc">Vertido controlado en balanza para café de especialidad.</p>
+              </div>
+            </div>
+
+            <div class="reel-col" data-reel-col="2">
+              <div class="reel-box" data-video-toggle>
+                <video muted loop playsinline preload="metadata" poster="./assets/vid/espresso-lamarzocco-poster.jpg" src="./assets/vid/espresso-lamarzocco.mp4"></video>
+                <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
+              </div>
+              <div class="reel-meta">
+                <span class="mono reel-num">03 · ESPRESSO BAR</span>
+                <h3 class="serif" data-i18n="r3Title">Estación La Marzocco</h3>
+                <p data-i18n="r3Desc">Flujo limpio en máquina profesional de tres grupos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SPREAD 04 — CAFÉ DE ESPECIALIDAD & LATTE ART -->
+      <article class="spread" data-index="3" data-theme="parchment" aria-label="Café de Especialidad">
+        <div class="s4-grid">
+          <div class="s4-intro">
+            <div class="kicker-walnut mono" data-i18n="s4Kicker">TURNO MAÑANA &amp; BRUNCH</div>
+            <h2 class="s4-title serif" data-i18n="s4Title">Café de Especialidad &amp; Latte Art</h2>
+            <p class="s4-text" data-i18n="s4Text">Formado en Baristica Roastery y Eastcaf Roastery. Listo para sostener el servicio de desayunos y sobremesa con calibración precisa de molino, textura sedosa y vertido libre.</p>
+            <ul class="s4-specs mono">
+              <li data-i18n="s4Sp1">La Marzocco · Calibración de receta</li>
+              <li data-i18n="s4Sp2">Cisne doble ala &amp; tulipa en capas</li>
+              <li data-i18n="s4Sp3">V60 pour-over &amp; carta de brunch</li>
+            </ul>
+          </div>
+
+          <div class="s4-gallery">
+            <figure class="s4-card s4-tall" data-zoom="./assets/img/coffee-five-tulip.webp" data-zoom-title="Flat White · Five Baku">
+              <img src="./assets/img/coffee-five-tulip.webp" alt="Flat white tulip en Five Baku">
+              <figcaption class="mono">01 · FIVE BAKU · TULIPA</figcaption>
+            </figure>
+            <div class="s4-stack">
+              <figure class="s4-card" data-zoom="./assets/img/coffee-double-swan.webp" data-zoom-title="Servicio Doble · Cisne">
+                <img src="./assets/img/coffee-double-swan.webp" alt="Latte art cisne doble servicio">
+                <figcaption class="mono">02 · SERVICIO DOBLE · CISNE</figcaption>
+              </figure>
+              <figure class="s4-card" data-zoom="./assets/img/coffee-swan-closeup.webp" data-zoom-title="Cisne Doble Ala">
+                <img src="./assets/img/coffee-swan-closeup.webp" alt="Detalle latte art cisne">
+                <figcaption class="mono">03 · PRECISIÓN · CISNE</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SPREAD 05 — TRAYECTORIA & CERTIFICADO OFICIAL -->
+      <article class="spread" data-index="4" data-theme="paper" aria-label="Trayectoria y Formación">
+        <div class="s5-wrap">
+          <div class="s5-mobile-switch mono" id="s5MobileSwitch">
+            <button type="button" class="s5-sw active" data-s5-pane="exp" data-i18n="s5TabExp">Trayectoria</button>
+            <button type="button" class="s5-sw" data-s5-pane="cert" data-i18n="s5TabCert">Certificado &amp; Idiomas</button>
+          </div>
+
+          <div class="s5-grid">
+            <div class="s5-exp-col is-mobile-active" data-s5-col="exp">
+              <div class="kicker mono" data-i18n="s5Kicker">TRAYECTORIA · 2020 — 2026</div>
+              <h2 class="s5-title serif" data-i18n="s5Title">Experiencia en Barra</h2>
+              <div class="ledger" id="s5Ledger"></div>
+            </div>
+
+            <div class="s5-cred-col" data-s5-col="cert">
+              <div class="diploma-card">
+                <div class="diploma-org mono">TURISME COMUNITAT VALENCIANA · GENERALITAT VALENCIANA</div>
+                <h3 class="diploma-title serif" data-i18n="certTitle">Coctelería para Eventos</h3>
+                <p class="diploma-meta" data-i18n="certMeta">CdT Gandia · 25 horas lectivas · Noviembre – Diciembre 2026</p>
+                <div class="diploma-ref mono" data-i18n="certRef">Certificado oficial CdTG-2026-279 · Verificable en entrevista</div>
+              </div>
+
+              <div class="s5-subblock">
+                <div class="s5-subhead mono" data-i18n="eduHead">FORMACIÓN</div>
+                <p class="s5-subtxt">Baristica Roastery · Eastcaf Roastery · Sumqayıt Dövlət Texniki Kolleci (2016–2020)</p>
+              </div>
+
+              <div class="s5-subblock">
+                <div class="s5-subhead mono" data-i18n="langHead">IDIOMAS</div>
+                <p class="s5-subtxt" data-i18n="langVal">Español · Turco · Azerí · Inglés · Ruso</p>
+              </div>
+
+              <div class="s5-subblock">
+                <div class="s5-subhead mono" data-i18n="opsHead">ESTÁNDAR OPERATIVO</div>
+                <p class="s5-subtxt" data-i18n="opsVal">Mise en place · Control de stock y mermas · Ritmo en alto volumen · Estación limpia y trato en sala</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SPREAD 06 — CONTACTO & CV PDF (ONLY PLACE WITH PHONE / EMAIL / WHATSAPP!) -->
+      <article class="spread" data-index="5" data-theme="pine" aria-label="Contacto">
+        <div class="s6-grid">
+          <div class="s6-portrait-wrap">
+            <img src="./assets/img/portrait-bar.webp" alt="Rasul Sattarli detrás de la barra">
+          </div>
+          <div class="s6-copy">
+            <div class="kicker-gold mono" data-i18n="s6Kicker">DISPONIBLE DESDE EL 13 DE ENERO · GANDIA Y VALENCIA</div>
+            <h2 class="s6-title serif" data-i18n="s6Title">Hablemos sobre una prueba de barra.</h2>
+            <p class="s6-note" data-i18n="s6Note">Disponible para entrevista presencial o jornada de prueba en coctelerías, hoteles y restauración de la Comunitat Valenciana.</p>
+
+            <div class="contact-stack">
+              <a id="ctaWa" class="c-primary" href="https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo." target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span data-i18n="ctaWa">Escribir por WhatsApp</span>
+              </a>
+
+              <div class="c-row">
+                <a class="c-link mono" href="tel:+34631441188">+34 631 441 188</a>
+                <span class="c-sep">·</span>
+                <a class="c-link mono" href="mailto:resulsetterov@gmail.com">resulsetterov@gmail.com</a>
+              </div>
+
+              <a class="c-cv" href="./Rasul_Sattarli_CV_2026.pdf" download="Rasul_Sattarli_CV_2026.pdf">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="ctaCv">Descargar CV en PDF (con QR)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Minimal Bottom Editorial Spine Navigation -->
+    <footer class="folio-bottom">
+      <div class="spine-count mono">
+        <span id="pageNum">01</span>
+        <span class="spine-slash">/</span>
+        <span>06</span>
+        <span class="spine-label" id="pageTitle">Portada</span>
+      </div>
+
+      <nav class="spine-dots" id="spineDots" aria-label="Capítulos del portafolio">
+        <button type="button" class="dot is-active" data-go="0"><span data-i18n="nav0">Portada</span></button>
+        <button type="button" class="dot" data-go="1"><span data-i18n="nav1">Coctelería</span></button>
+        <button type="button" class="dot" data-go="2"><span data-i18n="nav2">En Barra</span></button>
+        <button type="button" class="dot" data-go="3"><span data-i18n="nav3">Café</span></button>
+        <button type="button" class="dot" data-go="4"><span data-i18n="nav4">Trayectoria</span></button>
+        <button type="button" class="dot" data-go="5"><span data-i18n="nav5">Contacto</span></button>
+      </nav>
+
+      <div class="spine-arrows">
+        <button type="button" class="arr-btn" id="prevSpread" aria-label="Página anterior" disabled>←</button>
+        <button type="button" class="arr-btn arr-next" id="nextSpread" aria-label="Página siguiente">
+          <span class="next-hint mono" id="nextHint" data-i18n="nextHint">Pasar</span>
+          <span>→</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Minimal Lightbox for Coffee Photos -->
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Vista ampliada">
+    <button type="button" class="lb-x" id="lbX" aria-label="Cerrar">&times;</button>
+    <img id="lbImg" src="" alt="">
+    <div class="lb-cap mono" id="lbCap"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
