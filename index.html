@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://safarovtogrul-web.github.io/rasul-sattarli/">
   <meta property="og:image" content="https://safarovtogrul-web.github.io/rasul-sattarli/assets/img/og-cover.jpg">
-  <meta name="theme-color" content="#0B1310">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230D1914'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2389BEA0' font-family='Georgia,serif' font-size='28'%3ERS%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0D0907">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23120B08'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23D6A874' font-family='Georgia,serif' font-size='28'%3ERS%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,43 +19,42 @@
 </head>
 <body class="intro-active">
 
-  <!-- Shadowed translucent bar atmosphere layer -->
-  <div class="bar-backdrop" id="barBackdrop" aria-hidden="true">
+  <!-- Warm backlit wine & spirits bar-vitrin atmosphere (pre-blurred, zero GPU blur lag) -->
+  <div class="bar-backdrop" aria-hidden="true">
     <div class="bar-photo"></div>
-    <div class="bar-veil"></div>
+    <div class="bar-gradient"></div>
   </div>
-  <div class="grain" aria-hidden="true"></div>
 
   <!-- ===================================================================
        3-SECOND LIVING PUZZLE MOSAIC -> KINETIC DISPERSION
        =================================================================== -->
   <section id="mosaic-stage" class="mosaic-stage" aria-label="Apertura visual">
     <div class="mosaic-rect" id="mosaicRect">
-      <!-- Moving videos at the center -->
-      <div class="m-tile m-vid-1" data-tile="vid1">
-        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/bar-mixing-bw.mp4"></video>
+      <!-- Lightweight fast-decode moving videos at the center -->
+      <div class="m-tile m-vid-1">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/intro-mixing.mp4"></video>
       </div>
-      <div class="m-tile m-vid-2" data-tile="vid2">
-        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/coffee-v60-pourover-poster.jpg" src="./assets/vid/coffee-v60-pourover.mp4"></video>
+      <div class="m-tile m-vid-2">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/coffee-v60-pourover-poster.jpg" src="./assets/vid/intro-v60.mp4"></video>
       </div>
-      <div class="m-tile m-vid-3" data-tile="vid3">
-        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/espresso-lamarzocco-poster.jpg" src="./assets/vid/espresso-lamarzocco.mp4"></video>
+      <div class="m-tile m-vid-3">
+        <video autoplay muted loop playsinline preload="auto" poster="./assets/vid/espresso-lamarzocco-poster.jpg" src="./assets/vid/intro-espresso.mp4"></video>
       </div>
 
-      <!-- Interlocking surrounding photos -->
-      <div class="m-tile m-p1" data-tile="p1"><img src="./assets/img/cocktail-berry-icebowl.webp" alt=""></div>
-      <div class="m-tile m-p2" data-tile="p2"><img src="./assets/img/cocktail-physalis-tiki.webp" alt=""></div>
-      <div class="m-tile m-p3" data-tile="p3"><img src="./assets/img/cocktail-affair-in-bloom.webp" alt=""></div>
-      <div class="m-tile m-p4 is-anchor" data-tile="anchor"><img src="./assets/img/hero-shaker.webp" alt=""></div>
-      <div class="m-tile m-p5" data-tile="p5"><img src="./assets/img/coffee-five-tulip.webp" alt=""></div>
-      <div class="m-tile m-p6" data-tile="p6"><img src="./assets/img/cocktail-spritz-lineup.webp" alt=""></div>
-      <div class="m-tile m-p7" data-tile="p7"><img src="./assets/img/coffee-double-swan.webp" alt=""></div>
-      <div class="m-tile m-p8" data-tile="p8"><img src="./assets/img/cocktail-botanical-coupe.webp" alt=""></div>
-      <div class="m-tile m-p9" data-tile="p9"><img src="./assets/img/cocktail-fresh-trio.webp" alt=""></div>
-      <div class="m-tile m-p10" data-tile="p10"><img src="./assets/img/coffee-swan-closeup.webp" alt=""></div>
-      <div class="m-tile m-p11" data-tile="p11"><img src="./assets/img/cocktail-citrus-rim.webp" alt=""></div>
-      <div class="m-tile m-p12" data-tile="p12"><img src="./assets/img/cocktail-golden-pineapple.webp" alt=""></div>
-      <div class="m-tile m-p13" data-tile="p13"><img src="./assets/img/cocktail-redcurrant-tiki.webp" alt=""></div>
+      <!-- Surrounding interlocking puzzle photos -->
+      <div class="m-tile m-p1"><img src="./assets/img/cocktail-berry-icebowl.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p2"><img src="./assets/img/cocktail-physalis-tiki.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p3"><img src="./assets/img/cocktail-affair-in-bloom.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p4 is-anchor"><img src="./assets/img/hero-shaker.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p5"><img src="./assets/img/coffee-five-tulip.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p6"><img src="./assets/img/cocktail-spritz-lineup.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p7"><img src="./assets/img/coffee-double-swan.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p8"><img src="./assets/img/cocktail-botanical-coupe.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p9"><img src="./assets/img/cocktail-fresh-trio.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p10"><img src="./assets/img/coffee-swan-closeup.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p11"><img src="./assets/img/cocktail-citrus-rim.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p12"><img src="./assets/img/cocktail-golden-pineapple.webp" alt="" decoding="async"></div>
+      <div class="m-tile m-p13"><img src="./assets/img/cocktail-redcurrant-tiki.webp" alt="" decoding="async"></div>
     </div>
 
     <div class="mosaic-footer">
@@ -63,7 +62,7 @@
       <div class="mosaic-progress-track" aria-hidden="true">
         <div class="mosaic-progress-fill" id="mosaicProgress"></div>
       </div>
-      <button type="button" class="mosaic-skip" id="skipIntro">Saltar →</button>
+      <button type="button" class="text-action" id="skipIntro">Saltar →</button>
     </div>
   </section>
 
@@ -76,10 +75,11 @@
       <div class="top-inner">
         <button type="button" class="brand-mark serif" id="brandHome" aria-label="Ir a portada">Rasul Sattarli</button>
         <div class="top-actions">
-          <button type="button" class="replay-btn" id="replayIntro" title="Ver apertura de nuevo" aria-label="Ver apertura de nuevo">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <button type="button" class="top-text-btn" id="replayIntro" aria-label="Ver apertura de nuevo">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
             <span data-i18n="replay">Intro</span>
           </button>
+          <span class="top-sep" aria-hidden="true"></span>
           <div class="lang-switch" role="group" aria-label="Idioma">
             <button type="button" class="lang-btn active" data-lang="es">ES</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -112,14 +112,14 @@
               </div>
             </div>
 
-            <button type="button" class="primary-cta" data-go="1">
+            <button type="button" class="editorial-btn" data-go="1">
               <span data-i18n="s1Cue">Explorar portfolio</span>
-              <span>→</span>
+              <span class="btn-arrow">→</span>
             </button>
           </div>
 
           <div class="s1-visual">
-            <img src="./assets/img/hero-shaker.webp" alt="Rasul Sattarli en barra">
+            <img src="./assets/img/hero-shaker.webp" alt="Rasul Sattarli en barra" decoding="async">
           </div>
         </div>
       </article>
@@ -134,13 +134,13 @@
           <div class="s2-grid">
             <div class="s2-stage">
               <div class="s2-featured-wrap" id="s2FeaturedWrap">
-                <img id="s2MainImg" src="./assets/img/cocktail-berry-icebowl.webp" alt="Frutos Rojos">
+                <img id="s2MainImg" src="./assets/img/cocktail-berry-icebowl.webp" alt="Frutos Rojos" decoding="async">
               </div>
               <div class="s2-caption-bar">
                 <h3 class="s2-drink-title serif" id="s2MainTitle">Frutos Rojos</h3>
                 <div class="s2-mini-nav">
-                  <button type="button" id="drinkPrev" aria-label="Anterior">←</button>
-                  <button type="button" id="drinkNext" aria-label="Siguiente">→</button>
+                  <button type="button" class="sq-btn" id="drinkPrev" aria-label="Anterior">←</button>
+                  <button type="button" class="sq-btn" id="drinkNext" aria-label="Siguiente">→</button>
                 </div>
               </div>
             </div>
@@ -152,22 +152,22 @@
         </div>
       </article>
 
-      <!-- SPREAD 3 — EN BARRA (3 Moving Videos Centered) -->
+      <!-- SPREAD 3 — EN BARRA (Lazy-Loaded HD Looping Videos) -->
       <article class="spread" data-index="2" aria-label="En Barra">
         <div class="spread-box spread-centered">
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s3Title">En Barra</h2>
             <div class="s3-mobile-tabs" id="s3MobileTabs" role="tablist" aria-label="Vídeos">
-              <button type="button" class="s3-tab active" data-reel-idx="0" data-i18n="r1Title">Coctelería</button>
-              <button type="button" class="s3-tab" data-reel-idx="1">V60</button>
-              <button type="button" class="s3-tab" data-reel-idx="2">La Marzocco</button>
+              <button type="button" class="tab-underline active" data-reel-idx="0" data-i18n="r1Title">Coctelería</button>
+              <button type="button" class="tab-underline" data-reel-idx="1">V60</button>
+              <button type="button" class="tab-underline" data-reel-idx="2">La Marzocco</button>
             </div>
           </div>
 
           <div class="s3-reels" id="s3Reels">
             <div class="reel-col is-mobile-active" data-reel-col="0">
               <div class="reel-box" data-video-toggle>
-                <video muted loop playsinline preload="metadata" poster="./assets/vid/bar-mixing-bw-poster.jpg" src="./assets/vid/bar-mixing-bw.mp4"></video>
+                <video muted loop playsinline preload="none" poster="./assets/vid/bar-mixing-bw-poster.jpg" data-src="./assets/vid/bar-mixing-bw.mp4"></video>
                 <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
               </div>
               <h3 class="reel-title serif" data-i18n="r1Title">Coctelería</h3>
@@ -175,7 +175,7 @@
 
             <div class="reel-col" data-reel-col="1">
               <div class="reel-box" data-video-toggle>
-                <video muted loop playsinline preload="metadata" poster="./assets/vid/coffee-v60-pourover-poster.jpg" src="./assets/vid/coffee-v60-pourover.mp4"></video>
+                <video muted loop playsinline preload="none" poster="./assets/vid/coffee-v60-pourover-poster.jpg" data-src="./assets/vid/coffee-v60-pourover.mp4"></video>
                 <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
               </div>
               <h3 class="reel-title serif">V60 Pour-Over</h3>
@@ -183,7 +183,7 @@
 
             <div class="reel-col" data-reel-col="2">
               <div class="reel-box" data-video-toggle>
-                <video muted loop playsinline preload="metadata" poster="./assets/vid/espresso-lamarzocco-poster.jpg" src="./assets/vid/espresso-lamarzocco.mp4"></video>
+                <video muted loop playsinline preload="none" poster="./assets/vid/espresso-lamarzocco-poster.jpg" data-src="./assets/vid/espresso-lamarzocco.mp4"></video>
                 <button type="button" class="reel-btn" aria-label="Pausar o reproducir">❚❚</button>
               </div>
               <h3 class="reel-title serif">La Marzocco</h3>
@@ -192,7 +192,7 @@
         </div>
       </article>
 
-      <!-- SPREAD 4 — CAFÉ DE ESPECIALIDAD (Balanced Centered 3-Card Row) -->
+      <!-- SPREAD 4 — CAFÉ DE ESPECIALIDAD -->
       <article class="spread" data-index="3" aria-label="Café de Especialidad">
         <div class="spread-box spread-centered">
           <div class="page-head">
@@ -201,16 +201,16 @@
           </div>
 
           <div class="s4-row">
-            <figure class="s4-card" data-zoom="./assets/img/coffee-five-tulip.webp" data-zoom-title="Flat White · Five Baku">
-              <img src="./assets/img/coffee-five-tulip.webp" alt="Flat white tulip en Five Baku">
+            <figure class="s4-card" data-zoom="./assets/img/coffee-five-tulip.webp" data-zoom-title="Five Baku · Flat White">
+              <img src="./assets/img/coffee-five-tulip.webp" alt="Flat white tulip en Five Baku" loading="lazy" decoding="async">
               <figcaption class="serif">Five Baku · Flat White</figcaption>
             </figure>
-            <figure class="s4-card" data-zoom="./assets/img/coffee-double-swan.webp" data-zoom-title="Latte Art · Cisne">
-              <img src="./assets/img/coffee-double-swan.webp" alt="Latte art cisne doble">
+            <figure class="s4-card" data-zoom="./assets/img/coffee-double-swan.webp" data-zoom-title="Servicio Doble · Cisne">
+              <img src="./assets/img/coffee-double-swan.webp" alt="Latte art cisne doble" loading="lazy" decoding="async">
               <figcaption class="serif" data-i18n="c2Name">Servicio Doble · Cisne</figcaption>
             </figure>
             <figure class="s4-card" data-zoom="./assets/img/coffee-swan-closeup.webp" data-zoom-title="Latte Art · Cisne">
-              <img src="./assets/img/coffee-swan-closeup.webp" alt="Detalle latte art cisne">
+              <img src="./assets/img/coffee-swan-closeup.webp" alt="Detalle latte art cisne" loading="lazy" decoding="async">
               <figcaption class="serif" data-i18n="c3Name">Latte Art · Cisne</figcaption>
             </figure>
           </div>
@@ -223,17 +223,17 @@
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s5Title">Trayectoria</h2>
             <div class="s5-mobile-switch" id="s5MobileSwitch">
-              <button type="button" class="s5-sw active" data-s5-pane="exp" data-i18n="s5TabExp">Experiencia</button>
-              <button type="button" class="s5-sw" data-s5-pane="cert" data-i18n="s5TabCert">Certificado</button>
+              <button type="button" class="tab-underline active" data-s5-pane="exp" data-i18n="s5TabExp">Experiencia</button>
+              <button type="button" class="tab-underline" data-s5-pane="cert" data-i18n="s5TabCert">Certificado</button>
             </div>
           </div>
 
           <div class="s5-grid">
-            <div class="glass-panel s5-exp-col is-mobile-active" data-s5-col="exp">
+            <div class="panel s5-exp-col is-mobile-active" data-s5-col="exp">
               <div class="ledger" id="s5Ledger"></div>
             </div>
 
-            <div class="glass-panel s5-cred-col" data-s5-col="cert">
+            <div class="panel s5-cred-col" data-s5-col="cert">
               <div class="cred-block">
                 <div class="cred-label" data-i18n="certLabel">Certificado oficial</div>
                 <h3 class="cred-title serif" data-i18n="certTitle">Coctelería para Eventos</h3>
@@ -255,20 +255,21 @@
         </div>
       </article>
 
-      <!-- SPREAD 6 — CONTACTO (ONLY PLACE WITH PHONE, EMAIL, WHATSAPP & CV PDF) -->
+      <!-- SPREAD 6 — CONTACTO (ONLY PLACE WITH CONTACT INFO + CV PDF) -->
       <article class="spread" data-index="5" aria-label="Contacto">
         <div class="spread-box s6-grid">
           <div class="s6-portrait-wrap">
-            <img src="./assets/img/portrait-bar.webp" alt="Rasul Sattarli detrás de la barra">
+            <img src="./assets/img/portrait-bar.webp" alt="Rasul Sattarli detrás de la barra" loading="lazy" decoding="async">
           </div>
           <div class="s6-copy">
             <h2 class="s6-title serif" data-i18n="s6Title">Contacto</h2>
             <p class="s6-note" data-i18n="s6Note">Disponible para entrevista o prueba de barra a partir del 13 de enero en Gandia y Valencia.</p>
 
             <div class="contact-stack">
-              <a id="ctaWa" class="primary-cta" href="https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo." target="_blank" rel="noopener">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span data-i18n="ctaWa">WhatsApp</span>
+              <a id="ctaWa" class="editorial-btn editorial-btn-solid" href="https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo." target="_blank" rel="noopener">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span data-i18n="ctaWa">Escribir por WhatsApp</span>
+                <span class="btn-arrow">↗</span>
               </a>
 
               <div class="contact-lines">
@@ -282,9 +283,9 @@
                 </a>
               </div>
 
-              <a class="c-cv" href="./Rasul_Sattarli_CV_2026.pdf" download="Rasul_Sattarli_CV_2026.pdf">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span data-i18n="ctaCv">Descargar CV (PDF)</span>
+              <a class="cv-link" href="./Rasul_Sattarli_CV_2026.pdf" download="Rasul_Sattarli_CV_2026.pdf">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="ctaCv">Descargar CV en PDF</span>
               </a>
             </div>
           </div>
@@ -293,14 +294,14 @@
 
     </main>
 
-    <!-- Symmetrical Centered Bottom Navigation Bar -->
+    <!-- Symmetrical Centered Bottom Navigation -->
     <footer class="folio-bottom">
       <div class="folio-progress-rail" aria-hidden="true">
         <div class="folio-progress-bar" id="folioProgressBar"></div>
       </div>
 
       <div class="bottom-inner">
-        <button type="button" class="arr-btn" id="prevSpread" aria-label="Anterior" disabled>←</button>
+        <button type="button" class="sq-btn" id="prevSpread" aria-label="Anterior" disabled>←</button>
 
         <nav class="spine-links" id="spineLinks" aria-label="Secciones">
           <button type="button" class="s-link is-active" data-go="0" data-i18n="nav0">Portada</button>
@@ -311,16 +312,16 @@
           <button type="button" class="s-link" data-go="5" data-i18n="nav5">Contacto</button>
         </nav>
 
-        <div class="mobile-pips" id="mobilePips" aria-hidden="true">
-          <button type="button" class="pip is-active" data-go="0"></button>
-          <button type="button" class="pip" data-go="1"></button>
-          <button type="button" class="pip" data-go="2"></button>
-          <button type="button" class="pip" data-go="3"></button>
-          <button type="button" class="pip" data-go="4"></button>
-          <button type="button" class="pip" data-go="5"></button>
+        <div class="mobile-bars" id="mobileBars" aria-hidden="true">
+          <button type="button" class="mbar is-active" data-go="0"></button>
+          <button type="button" class="mbar" data-go="1"></button>
+          <button type="button" class="mbar" data-go="2"></button>
+          <button type="button" class="mbar" data-go="3"></button>
+          <button type="button" class="mbar" data-go="4"></button>
+          <button type="button" class="mbar" data-go="5"></button>
         </div>
 
-        <button type="button" class="arr-btn" id="nextSpread" aria-label="Siguiente">→</button>
+        <button type="button" class="sq-btn" id="nextSpread" aria-label="Siguiente">→</button>
       </div>
     </footer>
   </div>

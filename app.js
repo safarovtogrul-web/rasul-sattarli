@@ -31,9 +31,9 @@
       eduHead: "Formación",
       s6Title: "Contacto",
       s6Note: "Disponible para entrevista o prueba de barra a partir del 13 de enero en Gandia y Valencia.",
-      ctaWa: "WhatsApp",
+      ctaWa: "Escribir por WhatsApp",
       lblPhone: "Teléfono",
-      ctaCv: "Descargar CV (PDF)",
+      ctaCv: "Descargar CV en PDF",
       waUrl: "https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo.",
       nav: ["Portada", "Coctelería", "En Barra", "Café", "Trayectoria", "Contacto"],
       drinks: [
@@ -87,7 +87,7 @@
       eduHead: "Training",
       s6Title: "Contact",
       s6Note: "Available for interviews or trial shifts from January 13 across Gandia and Valencia.",
-      ctaWa: "WhatsApp",
+      ctaWa: "Message on WhatsApp",
       lblPhone: "Phone",
       ctaCv: "Download CV (PDF)",
       waUrl: "https://wa.me/34631441188?text=Hi%20Rasul%2C%20I%20viewed%20your%20portfolio%20and%20would%20like%20to%20connect.",
@@ -128,10 +128,9 @@
   const mosaicRect = document.getElementById("mosaicRect");
   const mosaicProgress = document.getElementById("mosaicProgress");
   const skipIntroBtn = document.getElementById("skipIntro");
-  const barBackdrop = document.getElementById("barBackdrop");
   const spreads = Array.from(document.querySelectorAll(".spread"));
   const spineLinks = Array.from(document.querySelectorAll("#spineLinks .s-link"));
-  const mobilePips = Array.from(document.querySelectorAll("#mobilePips .pip"));
+  const mobileBars = Array.from(document.querySelectorAll("#mobileBars .mbar"));
   const progressBar = document.getElementById("folioProgressBar");
   const prevBtn = document.getElementById("prevSpread");
   const nextBtn = document.getElementById("nextSpread");
@@ -145,11 +144,10 @@
       const vx = (b.left + b.width / 2) - cx;
       const vy = (b.top + b.height / 2) - cy;
       const dist = Math.hypot(vx, vy) || 1;
-      const factor = tile.classList.contains("is-anchor") ? 0.35 : (1.55 + (idx % 3) * 0.22);
-      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 240)) + "px");
-      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 180)) + "px");
-      tile.style.setProperty("--rot", ((vx >= 0 ? 1 : -1) * (2.5 + (idx % 4) * 1.4)).toFixed(1) + "deg");
-      tile.style.setProperty("--delay", (tile.classList.contains("is-anchor") ? 40 : Math.min(idx * 18, 160)) + "ms");
+      const factor = 1.4 + (idx % 3) * 0.16;
+      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 210)) + "px");
+      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 160)) + "px");
+      tile.style.setProperty("--delay", Math.min(idx * 12, 100) + "ms");
     });
   }
 
@@ -183,19 +181,21 @@
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
+
+    // Pause intro decoders immediately before animating so dispersion stays silky 60fps
+    mosaicStage.querySelectorAll("video").forEach(v => v.pause());
     computeTileDispersionVectors();
     mosaicStage.classList.add("is-dispersing");
 
     setTimeout(() => {
       document.body.classList.remove("intro-active");
       goToSpread(0);
-    }, 200);
+    }, 180);
 
     cleanupTimer = setTimeout(() => {
       mosaicStage.classList.add("is-done");
-      mosaicStage.querySelectorAll("video").forEach(v => v.pause());
       introRunning = false;
-    }, 980);
+    }, 780);
   }
 
   function finishIntroImmediate() {
@@ -208,6 +208,13 @@
   skipIntroBtn.addEventListener("click", disperseIntro);
   document.getElementById("replayIntro").addEventListener("click", startIntro);
 
+  function ensureVideoLoaded(v) {
+    if (!v.getAttribute("src") && v.dataset.src) {
+      v.src = v.dataset.src;
+      v.load();
+    }
+  }
+
   function goToSpread(idx) {
     const clamped = Math.max(0, Math.min(spreads.length - 1, idx));
     currentSpread = clamped;
@@ -217,21 +224,20 @@
       sp.classList.toggle("is-prev", i < clamped);
     });
 
-    // Subtle shadowed-bar background parallax as you move between pages
-    barBackdrop.style.setProperty("--bg-shift", (-clamped * 14) + "px");
-
     spineLinks.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
-    mobilePips.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
-    progressBar.style.width = (((clamped + 1) / spreads.length) * 100).toFixed(2) + "%";
+    mobileBars.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
+    progressBar.style.transform = `scaleX(${((clamped + 1) / spreads.length).toFixed(4)})`;
 
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
 
+    // Lazy-load & play Spread 3 HD videos ONLY when Spread 3 is active
     document.querySelectorAll("#s3Reels video").forEach(v => {
       if (clamped === 2) {
         const col = v.closest(".reel-col");
         const isMobile = window.innerWidth <= 860;
         if (!isMobile || (col && col.classList.contains("is-mobile-active"))) {
+          ensureVideoLoaded(v);
           v.play().catch(() => {});
           const btn = col && col.querySelector(".reel-btn");
           if (btn) btn.textContent = "❚❚";
@@ -256,7 +262,7 @@
     if (Math.abs(delta) < 18 || wheelLocked) return;
     wheelLocked = true;
     goToSpread(delta > 0 ? currentSpread + 1 : currentSpread - 1);
-    setTimeout(() => { wheelLocked = false; }, 680);
+    setTimeout(() => { wheelLocked = false; }, 560);
   }, { passive: true });
 
   let touchStartX = 0, touchStartY = 0, touchIgnore = false;
@@ -271,7 +277,7 @@
     if (introRunning || touchIgnore || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
       goToSpread(dx < 0 ? currentSpread + 1 : currentSpread - 1);
     }
   }, { passive: true });
@@ -297,7 +303,7 @@
     const drinks = I18N[lang].drinks;
     s2Thumbs.innerHTML = drinks.map((d, i) => `
       <button type="button" class="s2-thumb ${i === currentDrink ? 'is-selected' : ''}" data-drink="${i}" role="option" aria-selected="${i === currentDrink}" aria-label="${d.t}">
-        <img src="${d.img}" alt="${d.t}" loading="lazy">
+        <img src="${d.img}" alt="${d.t}" loading="lazy" decoding="async">
       </button>
     `).join("");
 
@@ -326,7 +332,7 @@
       s2Wrap.classList.remove("is-swapping");
     };
     if (instant) apply();
-    else { s2Wrap.classList.add("is-swapping"); setTimeout(apply, 130); }
+    else { s2Wrap.classList.add("is-swapping"); setTimeout(apply, 110); }
   }
 
   document.getElementById("drinkPrev").addEventListener("click", () => selectDrink(currentDrink - 1));
@@ -338,6 +344,7 @@
       const v = box.querySelector("video");
       const btn = box.querySelector(".reel-btn");
       if (!v) return;
+      ensureVideoLoaded(v);
       if (v.paused) { v.play().catch(() => {}); if (btn) btn.textContent = "❚❚"; }
       else { v.pause(); if (btn) btn.textContent = "▶"; }
     });
@@ -351,7 +358,10 @@
         const active = col.getAttribute("data-reel-col") === idx;
         col.classList.toggle("is-mobile-active", active);
         const v = col.querySelector("video");
-        if (v) { if (active) v.play().catch(() => {}); else v.pause(); }
+        if (v) {
+          if (active) { ensureVideoLoaded(v); v.play().catch(() => {}); }
+          else v.pause();
+        }
       });
     });
   });
