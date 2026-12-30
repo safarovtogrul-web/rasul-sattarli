@@ -15,6 +15,8 @@
       s3Sub: "Coctelería · V60 · Espresso · Latte Art",
       r0Title: "Coctelería",
       r5Title: "Latte Art · Cisne",
+      reelSwipe: "Desliza",
+      reelSwipeEnd: "Desliza para volver",
       s4Title: "Café de Especialidad",
       s4Sub: "La Marzocco · V60 · Latte Art · Baristica & Eastcaf Roastery",
       c2Name: "Servicio Doble · Cisne",
@@ -74,6 +76,8 @@
       s3Sub: "Mixology · V60 · Espresso · Latte Art",
       r0Title: "Cocktails",
       r5Title: "Latte Art · Swan",
+      reelSwipe: "Swipe",
+      reelSwipeEnd: "Swipe to return",
       s4Title: "Specialty Coffee",
       s4Sub: "La Marzocco · V60 · Latte Art · Baristica & Eastcaf Roastery",
       c2Name: "Double Service · Swan",
@@ -156,9 +160,14 @@
   let videoPuzzleTimer = null;
   let cocktailMorphTimer = null;
   let videoMorphTimer = null;
+  let reelsOpen = false;
+  let hasAutoDemoedReels = false;
+  let reelsAutoTimer = null;
+  let reelsHintTimer = null;
+  let reelsCloseTimer = null;
 
   const mosaicStage = document.getElementById("mosaic-stage");
-  const mosaicRect = document.getElementById("mosaicRect");
+  const cocktailGlass = document.getElementById("cocktailGlass");
   const mosaicProgress = document.getElementById("mosaicProgress");
   const spreads = Array.from(document.querySelectorAll(".spread"));
   const dockTrack = document.getElementById("dockTrack");
@@ -185,6 +194,16 @@
   const thPrevBtn = document.getElementById("thPrev");
   const thNextBtn = document.getElementById("thNext");
   const thZoomBtn = document.getElementById("thZoomBtn");
+  const reelsOverlay = document.getElementById("reelsOverlay");
+  const reelsStage = document.getElementById("reelsStage");
+  const reelsViewport = document.getElementById("reelsViewport");
+  const reelsTrack = document.getElementById("reelsTrack");
+  const reelsSegs = Array.from(document.querySelectorAll("#reelsSegs .r-seg"));
+  const reelsCaption = document.getElementById("reelsCaption");
+  const reelsCount = document.getElementById("reelsCount");
+  const reelsSwipeHint = document.getElementById("reelsSwipeHint");
+  const reelsSwipeText = document.getElementById("reelsSwipeText");
+  const reelsCloseBtn = document.getElementById("reelsClose");
 
   function isMobileViewport() {
     return window.innerWidth <= 860;
@@ -304,46 +323,24 @@
     if (isMobileViewport()) {
       cancelCocktailPuzzleIntro();
       cancelVideoPuzzleIntro();
+      pauseVideoSpotlight();
+      if (currentSpread === 2 && !reelsOpen) playMobileGridVideos();
     } else {
+      if (reelsOpen) closeReels(true);
+      pauseMobileGridVideos();
       if (cocktailPuzzleActive) layoutSpotlightPuzzleTiles(s2SpotStage, drinkSpotCards, "cocktails");
       if (videoPuzzleActive) layoutSpotlightPuzzleTiles(spotStage, spotCards, "videos");
+      if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open")) {
+        activateVideoSpotlight(activeReelIdx);
+      }
     }
     updateCocktailMarqueeState();
     syncDesktopCocktailShowcase();
-    if (introRunning && !mosaicStage.classList.contains("is-dispersing")) {
-      computeMosaicTargetFrame();
-    }
   });
 
   /* =====================================================================
-     3.5-SECOND LIVING PUZZLE MOSAIC -> FLUSH JIGSAW-LOCK MORPH TO PORTADA
+     HAND-CUT SCULPTURAL COCKTAIL GLASS INTRO -> CLEAN REVEAL TO PORTADA
      ===================================================================== */
-  const s1GridEl = document.querySelector(".s1-grid");
-
-  function computeMosaicTargetFrame() {
-    if (!s1GridEl || !mosaicRect) return;
-    // Measure natural un-transformed mosaicRect vs exact final rendered Portada .s1-grid bounds
-    const src = mosaicRect.getBoundingClientRect();
-    const dst = s1GridEl.getBoundingClientRect();
-    if (!src.width || !src.height || !dst.width || !dst.height) return;
-
-    const dx = Math.round((dst.left + dst.width / 2) - (src.left + src.width / 2));
-    const dy = Math.round((dst.top + dst.height / 2) - (src.top + src.height / 2));
-    const sx = dst.width / src.width;
-    const sy = dst.height / src.height;
-    const maxS = Math.max(sx, sy);
-    // Inverse inner media scale keeps every tile photo/video 100% undistorted while frame shrinks
-    const invSx = (maxS / sx).toFixed(4);
-    const invSy = (maxS / sy).toFixed(4);
-
-    mosaicRect.style.setProperty("--mx", dx + "px");
-    mosaicRect.style.setProperty("--my", dy + "px");
-    mosaicRect.style.setProperty("--msx", sx.toFixed(4));
-    mosaicRect.style.setProperty("--msy", sy.toFixed(4));
-    mosaicRect.style.setProperty("--inv-sx", invSx);
-    mosaicRect.style.setProperty("--inv-sy", invSy);
-  }
-
   const mosaicWelcomeEl = document.getElementById("mosaicWelcome");
   let warmTimer = null;
   let revealTimer = null;
@@ -366,7 +363,7 @@
     welcomeRevealTimer = setTimeout(() => {
       if (!introRunning || !mosaicWelcomeEl) return;
       mosaicWelcomeEl.classList.add("is-revealed");
-    }, 240);
+    }, 260);
   }
 
   function startIntro() {
@@ -381,15 +378,21 @@
     clearTimeout(welcomeRevealTimer);
     hasPlayedCocktailPuzzle = false;
     hasPlayedVideoPuzzle = false;
+    hasAutoDemoedReels = false;
     cancelCocktailPuzzleIntro();
     cancelVideoPuzzleIntro();
+    if (reelsOpen) closeReels(true);
     introRunning = true;
 
-    // Reset to spread 0 BEFORE morph so Portada is already static and rendered 1:1 underneath
+    // Reset to spread 0 so Rasul Sattarli Portada is already static and ready underneath
     goToSpread(0, true);
     document.body.classList.add("intro-active");
     mosaicStage.classList.remove("is-done", "is-dispersing");
     mosaicProgress.classList.remove("running");
+    if (cocktailGlass) {
+      cocktailGlass.classList.add("is-assembling");
+      void cocktailGlass.offsetWidth;
+    }
 
     mosaicStage.querySelectorAll("video").forEach(v => {
       v.currentTime = 0;
@@ -399,14 +402,15 @@
     runWelcomeReveal();
 
     requestAnimationFrame(() => {
-      computeMosaicTargetFrame();
       syncDockIndicator(true);
       requestAnimationFrame(() => {
+        if (!introRunning) return;
+        if (cocktailGlass) cocktailGlass.classList.remove("is-assembling");
         mosaicProgress.classList.add("running");
       });
     });
 
-    introTimer = setTimeout(disperseIntro, 3500);
+    introTimer = setTimeout(disperseIntro, 3750);
   }
 
   let barVideosWarmed = false;
@@ -421,10 +425,27 @@
   function warmUpBarVideos() {
     if (barVideosWarmed) return;
     barVideosWarmed = true;
-    // Quietly buffer only the first two Spotlight HD videos after intro settles
-    if (spotVideos[activeReelIdx]) ensureVideoLoaded(spotVideos[activeReelIdx]);
-    const nextIdx = (activeReelIdx + 1) % REELS_DATA.length;
-    if (spotVideos[nextIdx]) ensureVideoLoaded(spotVideos[nextIdx]);
+    if (isMobileViewport()) {
+      document.querySelectorAll("#s3Puzzle video").forEach(v => ensureVideoLoaded(v));
+    } else {
+      if (spotVideos[activeReelIdx]) ensureVideoLoaded(spotVideos[activeReelIdx]);
+      const nextIdx = (activeReelIdx + 1) % REELS_DATA.length;
+      if (spotVideos[nextIdx]) ensureVideoLoaded(spotVideos[nextIdx]);
+    }
+  }
+
+  function playMobileGridVideos() {
+    if (!isMobileViewport() || reelsOpen) return;
+    document.querySelectorAll("#s3Puzzle video").forEach(v => {
+      ensureVideoLoaded(v);
+      if (v.paused) v.play().catch(() => {});
+    });
+  }
+
+  function pauseMobileGridVideos() {
+    document.querySelectorAll("#s3Puzzle video").forEach(v => {
+      if (!v.paused) v.pause();
+    });
   }
 
   function disperseIntro() {
@@ -432,23 +453,21 @@
     clearTimeout(introTimer);
     clearTimeout(welcomeRevealTimer);
 
-    // Pause intro videos AND re-measure live final Portada size (post-fonts & post-images!) before locking
+    // Pause intro videos right before graceful exit so GPU transition stays locked at 60fps
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
-    computeMosaicTargetFrame();
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (!introRunning) return;
         mosaicStage.classList.add("is-dispersing");
 
-        // Remove intro overlay right after lock (0-860ms) + smooth curtain wipe (840-1720ms) finishes
+        // Complete intro right after intact glass dissolve + sunlit backdrop reveal settle
         cleanupTimer = setTimeout(() => {
           document.body.classList.remove("intro-active");
           mosaicStage.classList.add("is-done");
           introRunning = false;
-          // Delay video pre-buffer until after GPU layers settle
           warmTimer = setTimeout(warmUpBarVideos, 180);
-        }, 1780);
+        }, 1100);
       });
     });
   }
@@ -476,6 +495,8 @@
     const isCover = clamped === 0;
     currentSpread = clamped;
 
+    clearTimeout(reelsAutoTimer);
+    if (reelsOpen && clamped !== 2) closeReels(true);
     if (clamped !== 1 && cocktailPuzzleActive) cancelCocktailPuzzleIntro();
     if (clamped !== 2 && videoPuzzleActive) cancelVideoPuzzleIntro();
 
@@ -508,22 +529,45 @@
       syncDesktopCocktailShowcase();
     }
 
-    // Spread 3: Mobile Centered Video Spotlight | Desktop Puzzle Overview (6) -> Centered Video Spotlight
+    // Spread 3:
+    // - Mobile: All 6 moving video squares first -> first-visit auto-morph into Vertical Reels
+    // - Desktop: 6-tile interlocking puzzle intro -> Centered Cinematic Video Spotlight
     clearTimeout(videoPauseTimer);
-    if (clamped === 2) {
-      if (!lb.classList.contains("open") && !introRunning) {
-        if (!isMobileViewport() && !hasPlayedVideoPuzzle && !reducedMotion) {
-          startVideoPuzzleIntro();
-        } else {
-          activateVideoSpotlight(activeReelIdx);
-        }
+    if (isMobileViewport()) {
+      pauseVideoSpotlight();
+      if (clamped >= 1 && clamped <= 3) {
+        if (!lb.classList.contains("open") && !reelsOpen) playMobileGridVideos();
+      } else {
+        videoPauseTimer = setTimeout(() => {
+          if (currentSpread < 1 || currentSpread > 3) pauseMobileGridVideos();
+        }, 550);
+      }
+
+      if (clamped === 2 && !hasAutoDemoedReels && !reelsOpen && !introRunning && !reducedMotion) {
+        reelsAutoTimer = setTimeout(() => {
+          if (currentSpread === 2 && isMobileViewport() && !hasAutoDemoedReels && !reelsOpen && !introRunning) {
+            const firstTile = document.querySelector('.reel-tile[data-reel-idx="0"]');
+            openReels(0, firstTile);
+          }
+        }, 1150);
       }
     } else {
-      videoPauseTimer = setTimeout(() => {
-        if (currentSpread !== 2) {
-          pauseVideoSpotlight();
+      pauseMobileGridVideos();
+      if (clamped === 2) {
+        if (!lb.classList.contains("open") && !introRunning) {
+          if (!hasPlayedVideoPuzzle && !reducedMotion) {
+            startVideoPuzzleIntro();
+          } else {
+            activateVideoSpotlight(activeReelIdx);
+          }
         }
-      }, 420);
+      } else {
+        videoPauseTimer = setTimeout(() => {
+          if (currentSpread !== 2) {
+            pauseVideoSpotlight();
+          }
+        }, 420);
+      }
     }
   }
 
@@ -535,9 +579,9 @@
 
   let spotWheelLock = false;
   window.addEventListener("wheel", (e) => {
-    if (introRunning || lb.classList.contains("open")) return;
-    // Horizontal trackpad gesture over either Spotlight steps its cards cleanly
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
+    if (introRunning || reelsOpen || lb.classList.contains("open")) return;
+    // Horizontal trackpad gesture over Desktop Spotlights steps cards cleanly
+    if (!isMobileViewport() && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
       if (e.target.closest("#s3Theater") && currentSpread === 2) {
         if (spotWheelLock) return;
         spotWheelLock = true;
@@ -545,7 +589,7 @@
         setTimeout(() => { spotWheelLock = false; }, 420);
         return;
       }
-      if (e.target.closest("#s2Spotlight") && currentSpread === 1 && !isMobileViewport()) {
+      if (e.target.closest("#s2Spotlight") && currentSpread === 1) {
         if (spotWheelLock) return;
         spotWheelLock = true;
         selectDrink(e.deltaX > 0 ? currentDrink + 1 : currentDrink - 1);
@@ -563,14 +607,14 @@
 
   let touchStartX = 0, touchStartY = 0, touchIgnore = false;
   document.getElementById("spreadStage").addEventListener("touchstart", (e) => {
-    if (introRunning || lb.classList.contains("open") || e.touches.length !== 1) return;
+    if (introRunning || reelsOpen || lb.classList.contains("open") || e.touches.length !== 1) return;
     touchIgnore = !!e.target.closest(".s2-thumbs, #spotStage, #s2SpotStage");
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
   }, { passive: true });
 
   document.getElementById("spreadStage").addEventListener("touchend", (e) => {
-    if (introRunning || lb.classList.contains("open") || touchIgnore || !e.changedTouches.length) return;
+    if (introRunning || reelsOpen || lb.classList.contains("open") || touchIgnore || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
@@ -579,13 +623,19 @@
   }, { passive: true });
 
   document.addEventListener("keydown", (e) => {
+    if (reelsOpen) {
+      if (e.key === "Escape") { closeReels(false); return; }
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); nextReel(); return; }
+      if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); prevReel(); return; }
+      return;
+    }
     if (e.key === "Escape") {
       if (lb.classList.contains("open")) { closeLightbox(); return; }
       if (introRunning) { disperseIntro(); return; }
     }
     if (introRunning || lb.classList.contains("open")) return;
-    // Left/Right arrows navigate active Spotlight carousels directly
-    if (currentSpread === 2) {
+    // Left/Right arrows navigate active Desktop Spotlight carousels directly
+    if (currentSpread === 2 && !isMobileViewport()) {
       if (e.key === "ArrowRight") { e.preventDefault(); selectVideoSpotlight(activeReelIdx + 1); return; }
       if (e.key === "ArrowLeft") { e.preventDefault(); selectVideoSpotlight(activeReelIdx - 1); return; }
     }
@@ -1270,20 +1320,266 @@
     spotStage.addEventListener("touchcancel", endVideoTouch, { passive: true });
   }
 
+  /* =====================================================================
+     MOBILE-ONLY VERTICAL REELS ENGINE (6 Live Puzzle Squares <-> Full-Screen Reels)
+     ===================================================================== */
+  let reelVideos = [];
+
+  function buildReelsSlides() {
+    if (!reelsTrack) return;
+    reelsTrack.innerHTML = REELS_DATA.map((r, i) => `
+      <div class="reel-slide" data-slide="${i}">
+        <video muted loop playsinline preload="none" poster="${r.poster}" data-src="${r.src}"></video>
+      </div>
+    `).join("");
+    reelVideos = Array.from(reelsTrack.querySelectorAll("video"));
+  }
+  buildReelsSlides();
+
+  function hideReelsSwipeHint() {
+    clearTimeout(reelsHintTimer);
+    if (reelsSwipeHint) reelsSwipeHint.classList.remove("is-visible");
+  }
+
+  function showReelsSwipeHint(isLast) {
+    if (!reelsSwipeHint || !reelsSwipeText) return;
+    clearTimeout(reelsHintTimer);
+    reelsSwipeText.textContent = isLast ? I18N[lang].reelSwipeEnd : I18N[lang].reelSwipe;
+    reelsSwipeHint.classList.add("is-visible");
+    reelsHintTimer = setTimeout(() => {
+      reelsSwipeHint.classList.remove("is-visible");
+    }, isLast ? 2600 : 3400);
+  }
+
+  function updateReelsUI() {
+    if (!reelsCaption || !reelsCount) return;
+    reelsCaption.textContent = getReelTitle(activeReelIdx);
+    reelsCount.textContent = `${activeReelIdx + 1} / ${REELS_DATA.length}`;
+    reelsSegs.forEach((seg, i) => {
+      seg.classList.toggle("is-current", i === activeReelIdx);
+      seg.classList.toggle("is-seen", i < activeReelIdx);
+    });
+  }
+
+  function activateReelMedia(idx) {
+    reelVideos.forEach((v, i) => {
+      if (i === idx) {
+        ensureVideoLoaded(v);
+        try { v.currentTime = 0; } catch (_) {}
+        v.play().catch(() => {});
+      } else {
+        if (!v.paused) v.pause();
+        if (i === idx + 1) ensureVideoLoaded(v);
+      }
+    });
+  }
+
+  function goToReel(idx, instant) {
+    const clamped = Math.max(0, Math.min(REELS_DATA.length - 1, idx));
+    activeReelIdx = clamped;
+    if (instant) reelsTrack.classList.add("is-dragging");
+    else reelsTrack.classList.remove("is-dragging");
+    reelsTrack.style.transform = `translate3d(0, ${-clamped * 100}%, 0)`;
+    if (instant) {
+      void reelsTrack.offsetHeight;
+      reelsTrack.classList.remove("is-dragging");
+    }
+    updateReelsUI();
+    activateReelMedia(clamped);
+    if (!instant) {
+      hideReelsSwipeHint();
+      if (clamped === REELS_DATA.length - 1) {
+        setTimeout(() => {
+          if (reelsOpen && activeReelIdx === REELS_DATA.length - 1) {
+            showReelsSwipeHint(true);
+          }
+        }, 420);
+      }
+    }
+  }
+
+  function nextReel() {
+    if (!reelsOpen) return;
+    hideReelsSwipeHint();
+    if (activeReelIdx < REELS_DATA.length - 1) {
+      goToReel(activeReelIdx + 1, false);
+    } else {
+      // End of Reels tour -> morph cleanly back to the 6 live moving puzzle squares!
+      closeReels(false);
+    }
+  }
+
+  function prevReel() {
+    if (!reelsOpen) return;
+    hideReelsSwipeHint();
+    if (activeReelIdx > 0) {
+      goToReel(activeReelIdx - 1, false);
+    }
+  }
+
+  function openReels(startIdx, fromTileEl) {
+    if (!reelsOverlay || !reelsStage) return;
+    clearTimeout(reelsAutoTimer);
+    clearTimeout(reelsCloseTimer);
+    hasAutoDemoedReels = true;
+    reelsOpen = true;
+    pauseMobileGridVideos();
+
+    goToReel(startIdx, true);
+
+    const tile = fromTileEl || document.querySelector(`.reel-tile[data-reel-idx="${startIdx}"]`);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    reelsStage.style.transition = "none";
+    reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+    reelsOverlay.classList.add("open");
+
+    if (tile && !reduced) {
+      const src = tile.getBoundingClientRect();
+      const dst = reelsStage.getBoundingClientRect();
+      if (src.width > 0 && dst.width > 0) {
+        const dx = Math.round((src.left + src.width / 2) - (dst.left + dst.width / 2));
+        const dy = Math.round((src.top + src.height / 2) - (dst.top + dst.height / 2));
+        const sx = (src.width / dst.width).toFixed(4);
+        const sy = (src.height / dst.height).toFixed(4);
+        reelsStage.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+        void reelsStage.offsetWidth;
+        reelsStage.style.transition = "transform 0.56s cubic-bezier(0.22, 1, 0.36, 1)";
+        reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+      }
+    }
+
+    const isLast = startIdx === REELS_DATA.length - 1;
+    clearTimeout(reelsHintTimer);
+    reelsHintTimer = setTimeout(() => {
+      if (reelsOpen) showReelsSwipeHint(isLast);
+    }, 340);
+  }
+
+  function closeReels(instant) {
+    if (!reelsOpen) return;
+    reelsOpen = false;
+    hasAutoDemoedReels = true;
+    clearTimeout(reelsAutoTimer);
+    clearTimeout(reelsCloseTimer);
+    hideReelsSwipeHint();
+
+    reelVideos.forEach(v => { if (!v.paused) v.pause(); });
+
+    const tile = document.querySelector(`.reel-tile[data-reel-idx="${activeReelIdx}"]`);
+    const reduced = instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (tile && !reduced && currentSpread === 2 && isMobileViewport()) {
+      const src = tile.getBoundingClientRect();
+      const dst = reelsStage.getBoundingClientRect();
+      if (src.width > 0 && dst.width > 0) {
+        const dx = Math.round((src.left + src.width / 2) - (dst.left + dst.width / 2));
+        const dy = Math.round((src.top + src.height / 2) - (dst.top + dst.height / 2));
+        const sx = (src.width / dst.width).toFixed(4);
+        const sy = (src.height / dst.height).toFixed(4);
+        reelsStage.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
+        reelsStage.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+      }
+    }
+
+    reelsOverlay.classList.remove("open");
+
+    reelsCloseTimer = setTimeout(() => {
+      if (reelsStage) {
+        reelsStage.style.transition = "none";
+        reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+      }
+      if (!reelsOpen && isMobileViewport() && currentSpread >= 1 && currentSpread <= 3) {
+        playMobileGridVideos();
+      }
+    }, instant ? 20 : 240);
+  }
+
+  // Tapping any of the 6 mobile puzzle squares FLIP-morphs cleanly into Reels at that video
+  document.querySelectorAll(".reel-tile[data-reel-idx]").forEach(tile => {
+    tile.addEventListener("click", () => {
+      if (!isMobileViewport()) return;
+      openReels(Number(tile.getAttribute("data-reel-idx")), tile);
+    });
+  });
+
+  if (reelsCloseBtn) reelsCloseBtn.addEventListener("click", () => closeReels(false));
+
+  // Native-feeling vertical finger-follow touch swipe inside Mobile Reels
+  let reelTouchStartY = 0;
+  let reelTouchStartX = 0;
+  let reelDragDy = 0;
+  let reelDragging = false;
+
+  if (reelsViewport) {
+    reelsViewport.addEventListener("touchstart", (e) => {
+      if (!reelsOpen || e.touches.length !== 1) return;
+      e.stopPropagation();
+      reelDragging = true;
+      reelDragDy = 0;
+      reelTouchStartY = e.touches[0].clientY;
+      reelTouchStartX = e.touches[0].clientX;
+      reelsTrack.classList.add("is-dragging");
+    }, { passive: true });
+
+    reelsViewport.addEventListener("touchmove", (e) => {
+      if (!reelDragging || !reelsOpen || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - reelTouchStartY;
+      const dx = e.touches[0].clientX - reelTouchStartX;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        e.preventDefault();
+        e.stopPropagation();
+        const atStart = activeReelIdx === 0 && dy > 0;
+        const atEnd = activeReelIdx === REELS_DATA.length - 1 && dy < 0;
+        reelDragDy = (atStart || atEnd) ? dy * 0.42 : dy;
+        reelsTrack.style.transform = `translate3d(0, calc(${-activeReelIdx * 100}% + ${reelDragDy}px), 0)`;
+      }
+    }, { passive: false });
+
+    const endReelTouch = (e) => {
+      if (!reelDragging || !reelsOpen) return;
+      e.stopPropagation();
+      reelDragging = false;
+      reelsTrack.classList.remove("is-dragging");
+      if (reelDragDy < -48) {
+        nextReel();
+      } else if (reelDragDy > 48) {
+        if (activeReelIdx > 0) prevReel();
+        else if (reelDragDy > 72) closeReels(false);
+        else reelsTrack.style.transform = `translate3d(0, ${-activeReelIdx * 100}%, 0)`;
+      } else {
+        reelsTrack.style.transform = `translate3d(0, ${-activeReelIdx * 100}%, 0)`;
+      }
+      reelDragDy = 0;
+    };
+    reelsViewport.addEventListener("touchend", endReelTouch, { passive: true });
+    reelsViewport.addEventListener("touchcancel", endReelTouch, { passive: true });
+  }
+
   // Pause cleanly when browser tab is hidden and resume when visible
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stopVideoProgressLoop();
       stopDesktopCocktailShowcase();
       spotVideos.forEach(v => { if (!v.paused) v.pause(); });
+      reelVideos.forEach(v => { if (!v.paused) v.pause(); });
+      pauseMobileGridVideos();
     } else {
-      if (currentSpread === 2 && !lb.classList.contains("open") && !spotHoldPaused) {
-        const v = spotVideos[activeReelIdx];
-        if (v) v.play().catch(() => {});
-        startVideoProgressLoop();
-      }
-      if (currentSpread === 1 && !isMobileViewport() && !drinkUserPaused && !lb.classList.contains("open")) {
-        restartDesktopCocktailCycle();
+      if (isMobileViewport()) {
+        if (reelsOpen && reelVideos[activeReelIdx]) {
+          reelVideos[activeReelIdx].play().catch(() => {});
+        } else if (currentSpread >= 1 && currentSpread <= 3) {
+          playMobileGridVideos();
+        }
+      } else {
+        if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open") && !spotHoldPaused) {
+          const v = spotVideos[activeReelIdx];
+          if (v) v.play().catch(() => {});
+          startVideoProgressLoop();
+        }
+        if (currentSpread === 1 && !cocktailPuzzleActive && !drinkUserPaused && !lb.classList.contains("open")) {
+          restartDesktopCocktailCycle();
+        }
       }
     }
   });
@@ -1326,7 +1622,7 @@
     lb.classList.remove("open");
     lbVid.pause();
 
-    if (currentSpread === 2) {
+    if (currentSpread === 2 && !isMobileViewport()) {
       const v = spotVideos[activeReelIdx];
       if (v) {
         ensureVideoLoaded(v);
@@ -1336,7 +1632,7 @@
         if (!spotHoldPaused) v.play().catch(() => {});
       }
       startVideoProgressLoop();
-    } else if (currentSpread === 1 && !isMobileViewport() && !drinkUserPaused) {
+    } else if (currentSpread === 1 && !isMobileViewport() && !drinkUserPaused && !cocktailPuzzleActive) {
       restartDesktopCocktailCycle();
     }
   }
@@ -1417,6 +1713,7 @@
       });
     }
     updateVideoSpotlightUI();
+    updateReelsUI();
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();
@@ -1439,9 +1736,6 @@
     document.fonts.ready.then(() => {
       syncDockIndicator(true);
       syncS5Slider(true);
-      if (introRunning && !mosaicStage.classList.contains("is-dispersing")) {
-        computeMosaicTargetFrame();
-      }
     });
   }
   startIntro();
