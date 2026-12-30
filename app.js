@@ -167,6 +167,8 @@
   });
   window.addEventListener("resize", () => {
     syncDockIndicator(true);
+    syncS5Slider(true);
+    updateCocktailMarqueeState();
     if (introRunning) computeTileDispersionVectors();
   });
 
@@ -189,8 +191,41 @@
     });
   }
 
+  const mosaicWelcomeEl = document.getElementById("mosaicWelcome");
   let warmTimer = null;
   let revealTimer = null;
+  let typeStartTimer = null;
+  let typeInterval = null;
+  let caretHideTimer = null;
+
+  function stopTypewriter() {
+    clearTimeout(typeStartTimer);
+    clearInterval(typeInterval);
+    clearTimeout(caretHideTimer);
+    if (mosaicWelcomeEl) mosaicWelcomeEl.classList.remove("is-typing");
+  }
+
+  function runWelcomeTypewriter() {
+    stopTypewriter();
+    if (!mosaicWelcomeEl) return;
+    const text = I18N[lang].mosaicWelcome || "";
+    mosaicWelcomeEl.textContent = "";
+    let i = 0;
+    typeStartTimer = setTimeout(() => {
+      if (!introRunning) return;
+      mosaicWelcomeEl.classList.add("is-typing");
+      typeInterval = setInterval(() => {
+        i += 1;
+        mosaicWelcomeEl.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          clearInterval(typeInterval);
+          caretHideTimer = setTimeout(() => {
+            mosaicWelcomeEl.classList.remove("is-typing");
+          }, 420);
+        }
+      }, 46);
+    }, 260);
+  }
 
   function startIntro() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -213,6 +248,8 @@
       v.currentTime = 0;
       v.play().catch(() => {});
     });
+
+    runWelcomeTypewriter();
 
     // Pre-compute dispersion vectors and dock coordinates 3.5s BEFORE dispersion starts!
     requestAnimationFrame(() => {
@@ -246,6 +283,7 @@
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
+    stopTypewriter();
 
     // Freeze decoded video frames 2 frames BEFORE moving tiles so GPU uploads zero video textures mid-glide!
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
@@ -271,6 +309,7 @@
 
   function finishIntroImmediate() {
     introRunning = false;
+    stopTypewriter();
     document.body.classList.remove("intro-active");
     mosaicStage.classList.add("is-done");
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
@@ -302,10 +341,16 @@
 
     dockItems.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
     dockHover.classList.remove("is-visible");
-    requestAnimationFrame(() => syncDockIndicator(!!instantDock || (wasCover && !isCover)));
+    requestAnimationFrame(() => {
+      syncDockIndicator(!!instantDock || (wasCover && !isCover));
+      if (clamped === 4) syncS5Slider(true);
+    });
 
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
+
+    // Mobile slow infinite leftward marquee ONLY on Coctelería (idx 1)
+    updateCocktailMarqueeState();
 
     // Pre-roll ALL 3 En Barra videos silently while on Coctelería (idx 1) OR actively on En Barra (idx 2)
     // on both desktop AND mobile so all 3 move live simultaneously with zero paused frame!
@@ -367,32 +412,118 @@
     else if (e.key >= "1" && e.key <= "6") goToSpread(Number(e.key) - 1);
   });
 
-  // Spread 2: Cocktail Showcase
+  // Spread 2: Cocktail Showcase + Mobile Slow Seamless Leftward Thumbnail Loop
   const s2Thumbs = document.getElementById("s2Thumbs");
   const s2Wrap = document.getElementById("s2FeaturedWrap");
   const s2MainImg = document.getElementById("s2MainImg");
   const s2MainTitle = document.getElementById("s2MainTitle");
 
+  let marqueeRaf = null;
+  let marqueeLastTs = 0;
+  let marqueePos = 0;
+  let marqueePaused = false;
+  let marqueeResumeTimer = null;
+
+  function getMarqueeLoopWidth() {
+    const first = s2Thumbs.firstElementChild;
+    const clone = s2Thumbs.querySelector(".s2-thumb.is-clone");
+    if (first && clone && clone.offsetLeft > first.offsetLeft) {
+      return clone.offsetLeft - first.offsetLeft;
+    }
+    return s2Thumbs.scrollWidth / 2;
+  }
+
+  function tickCocktailMarquee(ts) {
+    if (currentSpread !== 1 || window.innerWidth > 860 || marqueePaused) {
+      marqueeRaf = null;
+      return;
+    }
+    if (!marqueeLastTs) marqueeLastTs = ts;
+    const dt = Math.min((ts - marqueeLastTs) / 1000, 0.05);
+    marqueeLastTs = ts;
+
+    const loopW = getMarqueeLoopWidth();
+    if (loopW > 0) {
+      // Gentle calm drift: 24px/sec to the left (scrollLeft increases smoothly, wraps seamlessly at loopW)
+      marqueePos += 24 * dt;
+      if (marqueePos >= loopW) marqueePos -= loopW;
+      s2Thumbs.scrollLeft = marqueePos;
+    }
+    marqueeRaf = requestAnimationFrame(tickCocktailMarquee);
+  }
+
+  function updateCocktailMarqueeState() {
+    const shouldRun = (
+      currentSpread === 1 &&
+      window.innerWidth <= 860 &&
+      !marqueePaused &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (shouldRun) {
+      if (!marqueeRaf) {
+        marqueePos = s2Thumbs.scrollLeft;
+        marqueeLastTs = 0;
+        marqueeRaf = requestAnimationFrame(tickCocktailMarquee);
+      }
+    } else if (marqueeRaf) {
+      cancelAnimationFrame(marqueeRaf);
+      marqueeRaf = null;
+    }
+  }
+
+  function pauseMarqueeTemporarily(resumeDelay) {
+    marqueePaused = true;
+    clearTimeout(marqueeResumeTimer);
+    if (marqueeRaf) {
+      cancelAnimationFrame(marqueeRaf);
+      marqueeRaf = null;
+    }
+    if (resumeDelay) {
+      marqueeResumeTimer = setTimeout(() => {
+        marqueePaused = false;
+        const loopW = getMarqueeLoopWidth();
+        marqueePos = loopW > 0 ? (s2Thumbs.scrollLeft % loopW) : s2Thumbs.scrollLeft;
+        updateCocktailMarqueeState();
+      }, resumeDelay);
+    }
+  }
+
+  s2Thumbs.addEventListener("touchstart", () => pauseMarqueeTemporarily(0), { passive: true });
+  s2Thumbs.addEventListener("touchend", () => pauseMarqueeTemporarily(1500), { passive: true });
+  s2Thumbs.addEventListener("touchcancel", () => pauseMarqueeTemporarily(1500), { passive: true });
+  s2Thumbs.addEventListener("pointerdown", () => pauseMarqueeTemporarily(0), { passive: true });
+  s2Thumbs.addEventListener("pointerup", () => pauseMarqueeTemporarily(1500), { passive: true });
+
   function renderCocktailThumbs() {
     const drinks = I18N[lang].drinks;
-    s2Thumbs.innerHTML = drinks.map((d, i) => `
-      <button type="button" class="s2-thumb ${i === currentDrink ? 'is-selected' : ''}" data-drink="${i}" role="option" aria-selected="${i === currentDrink}" aria-label="${d.t}">
-        <img src="${d.img}" alt="${d.t}" loading="lazy" decoding="async">
+    const makeBtn = (d, i, isClone) => `
+      <button type="button" class="s2-thumb ${i === currentDrink ? 'is-selected' : ''} ${isClone ? 'is-clone' : ''}" data-drink="${i}" ${isClone ? 'aria-hidden="true" tabindex="-1"' : `role="option" aria-selected="${i === currentDrink}" aria-label="${d.t}"`}>
+        <img src="${d.img}" alt="${isClone ? '' : d.t}" decoding="async">
       </button>
-    `).join("");
+    `;
+    s2Thumbs.innerHTML =
+      drinks.map((d, i) => makeBtn(d, i, false)).join("") +
+      drinks.map((d, i) => makeBtn(d, i, true)).join("");
 
     s2Thumbs.querySelectorAll(".s2-thumb").forEach(btn => {
-      btn.addEventListener("click", () => selectDrink(Number(btn.getAttribute("data-drink"))));
+      btn.addEventListener("click", () => {
+        selectDrink(Number(btn.getAttribute("data-drink")));
+        if (window.innerWidth <= 860) pauseMarqueeTemporarily(1800);
+      });
     });
     updateFeaturedDrink(true);
+    updateCocktailMarqueeState();
   }
 
   function selectDrink(idx) {
     const drinks = I18N[lang].drinks;
     currentDrink = (idx + drinks.length) % drinks.length;
-    s2Thumbs.querySelectorAll(".s2-thumb").forEach((b, i) => {
-      b.classList.toggle("is-selected", i === currentDrink);
-      b.setAttribute("aria-selected", i === currentDrink ? "true" : "false");
+    s2Thumbs.querySelectorAll(".s2-thumb").forEach(b => {
+      const match = Number(b.getAttribute("data-drink")) === currentDrink;
+      b.classList.toggle("is-selected", match);
+      if (!b.classList.contains("is-clone")) {
+        b.setAttribute("aria-selected", match ? "true" : "false");
+      }
     });
     updateFeaturedDrink(false);
   }
@@ -462,7 +593,23 @@
   lbImg.addEventListener("click", closeLightbox);
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
 
-  // Spread 5 Ledger & Mobile Switch
+  // Spread 5 Ledger & Mobile Spring-Sliding Switch (Zero Height Jump!)
+  const s5Slider = document.getElementById("s5Slider");
+  const s5PaneBtns = Array.from(document.querySelectorAll("[data-s5-pane]"));
+
+  function syncS5Slider(instant) {
+    if (!s5Slider) return;
+    const active = s5PaneBtns.find(b => b.classList.contains("active"));
+    if (!active || !active.offsetWidth) return;
+    if (instant) s5Slider.style.transition = "none";
+    s5Slider.style.width = active.offsetWidth + "px";
+    s5Slider.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    if (instant) {
+      void s5Slider.offsetWidth;
+      s5Slider.style.transition = "";
+    }
+  }
+
   function renderLedger() {
     document.getElementById("s5Ledger").innerHTML = I18N[lang].experience.map(e => `
       <div class="ledger-row">
@@ -473,17 +620,18 @@
     `).join("");
   }
 
-  document.querySelectorAll("[data-s5-pane]").forEach(btn => {
+  s5PaneBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       const target = btn.getAttribute("data-s5-pane");
-      document.querySelectorAll("[data-s5-pane]").forEach(b => b.classList.toggle("active", b === btn));
+      s5PaneBtns.forEach(b => b.classList.toggle("active", b === btn));
+      syncS5Slider(false);
       document.querySelectorAll("[data-s5-col]").forEach(col => {
         col.classList.toggle("is-mobile-active", col.getAttribute("data-s5-col") === target);
       });
     });
   });
 
-  // Language Engine (re-measures sliding dock widths cleanly!)
+  // Language Engine (re-measures sliding dock & Trayectoria switch widths cleanly!)
   function applyLanguage(newLang) {
     lang = newLang;
     const t = I18N[lang];
@@ -491,6 +639,7 @@
     langSwitch.setAttribute("data-active", lang);
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
+      if (key === "mosaicWelcome" && introRunning) return;
       if (key.startsWith("nav")) {
         const i = Number(key.replace("nav", ""));
         if (t.nav[i]) el.textContent = t.nav[i];
@@ -501,7 +650,10 @@
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();
-    requestAnimationFrame(() => syncDockIndicator(true));
+    requestAnimationFrame(() => {
+      syncDockIndicator(true);
+      syncS5Slider(true);
+    });
   }
 
   document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -514,7 +666,10 @@
 
   applyLanguage("es");
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => syncDockIndicator(true));
+    document.fonts.ready.then(() => {
+      syncDockIndicator(true);
+      syncS5Slider(true);
+    });
   }
   startIntro();
 })();

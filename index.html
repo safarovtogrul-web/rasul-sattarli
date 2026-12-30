@@ -56,7 +56,7 @@
     </div>
 
     <div class="mosaic-footer">
-      <span class="mosaic-name serif" data-i18n="mosaicWelcome">Bienvenido a mi portafolio</span>
+      <span class="mosaic-name serif" id="mosaicWelcome" data-i18n="mosaicWelcome" aria-live="off"></span>
       <div class="mosaic-progress-track" aria-hidden="true">
         <div class="mosaic-progress-fill" id="mosaicProgress"></div>
       </div>
@@ -212,6 +212,7 @@
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s5Title">Trayectoria</h2>
             <div class="s5-mobile-switch" id="s5MobileSwitch">
+              <span class="s5-slider" id="s5Slider" aria-hidden="true"></span>
               <button type="button" class="seg-tab active" data-s5-pane="exp" data-i18n="s5TabExp">Experiencia</button>
               <button type="button" class="seg-tab" data-s5-pane="cert" data-i18n="s5TabCert">Certificado</button>
             </div>
