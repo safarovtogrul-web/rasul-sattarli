@@ -131,6 +131,10 @@
   const prevBtn = document.getElementById("prevSpread");
   const nextBtn = document.getElementById("nextSpread");
   const langSwitch = document.getElementById("langSwitch");
+  const lb = document.getElementById("lb");
+  const lbImg = document.getElementById("lbImg");
+  const lbVid = document.getElementById("lbVid");
+  const lbCap = document.getElementById("lbCap");
 
   /* =====================================================================
      FLUID SPRING INDICATOR ENGINE (Measures Active Tab & Glides Smoothly)
@@ -194,37 +198,26 @@
   const mosaicWelcomeEl = document.getElementById("mosaicWelcome");
   let warmTimer = null;
   let revealTimer = null;
-  let typeStartTimer = null;
-  let typeInterval = null;
-  let caretHideTimer = null;
+  let welcomeRevealTimer = null;
+  let videoPauseTimer = null;
 
-  function stopTypewriter() {
-    clearTimeout(typeStartTimer);
-    clearInterval(typeInterval);
-    clearTimeout(caretHideTimer);
-    if (mosaicWelcomeEl) mosaicWelcomeEl.classList.remove("is-typing");
-  }
-
-  function runWelcomeTypewriter() {
-    stopTypewriter();
+  function renderWelcomeWords() {
     if (!mosaicWelcomeEl) return;
     const text = I18N[lang].mosaicWelcome || "";
-    mosaicWelcomeEl.textContent = "";
-    let i = 0;
-    typeStartTimer = setTimeout(() => {
-      if (!introRunning) return;
-      mosaicWelcomeEl.classList.add("is-typing");
-      typeInterval = setInterval(() => {
-        i += 1;
-        mosaicWelcomeEl.textContent = text.slice(0, i);
-        if (i >= text.length) {
-          clearInterval(typeInterval);
-          caretHideTimer = setTimeout(() => {
-            mosaicWelcomeEl.classList.remove("is-typing");
-          }, 420);
-        }
-      }, 46);
-    }, 260);
+    mosaicWelcomeEl.setAttribute("aria-label", text);
+    mosaicWelcomeEl.classList.remove("is-revealed");
+    mosaicWelcomeEl.innerHTML = text.split(" ").map((word, idx) =>
+      `<span class="w-mask"><span class="w-word" style="--wd:${idx * 80}ms">${word}</span></span>`
+    ).join("");
+  }
+
+  function runWelcomeReveal() {
+    clearTimeout(welcomeRevealTimer);
+    renderWelcomeWords();
+    welcomeRevealTimer = setTimeout(() => {
+      if (!introRunning || !mosaicWelcomeEl) return;
+      mosaicWelcomeEl.classList.add("is-revealed");
+    }, 240);
   }
 
   function startIntro() {
@@ -236,6 +229,7 @@
     clearTimeout(revealTimer);
     clearTimeout(cleanupTimer);
     clearTimeout(warmTimer);
+    clearTimeout(welcomeRevealTimer);
     introRunning = true;
 
     // Reset to spread 0 BEFORE dispersion so ZERO layout/DOM writes happen mid-animation
@@ -249,7 +243,7 @@
       v.play().catch(() => {});
     });
 
-    runWelcomeTypewriter();
+    runWelcomeReveal();
 
     // Pre-compute dispersion vectors and dock coordinates 3.5s BEFORE dispersion starts!
     requestAnimationFrame(() => {
@@ -283,7 +277,7 @@
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
-    stopTypewriter();
+    clearTimeout(welcomeRevealTimer);
 
     // Freeze decoded video frames 2 frames BEFORE moving tiles so GPU uploads zero video textures mid-glide!
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
@@ -301,7 +295,7 @@
           mosaicStage.classList.add("is-done");
           introRunning = false;
           // Delay video pre-buffer until after GPU layers are freed
-          warmTimer = setTimeout(warmUpBarVideos, 160);
+          warmTimer = setTimeout(warmUpBarVideos, 180);
         }, 1260);
       });
     });
@@ -309,7 +303,7 @@
 
   function finishIntroImmediate() {
     introRunning = false;
-    stopTypewriter();
+    clearTimeout(welcomeRevealTimer);
     document.body.classList.remove("intro-active");
     mosaicStage.classList.add("is-done");
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
@@ -323,6 +317,14 @@
      SPREAD NAVIGATION (Wheel, Swipe, Dock Click, Keyboard 1-6 & Arrows)
      ===================================================================== */
   const dockWrap = document.querySelector(".dock-wrap");
+
+  function playAllBarVideos() {
+    warmUpBarVideos();
+    document.querySelectorAll("#s3Reels video").forEach(v => {
+      ensureVideoLoaded(v);
+      if (v.paused) v.play().catch(() => {});
+    });
+  }
 
   function goToSpread(idx, instantDock) {
     const clamped = Math.max(0, Math.min(spreads.length - 1, idx));
@@ -352,19 +354,24 @@
     // Mobile slow infinite leftward marquee ONLY on Coctelería (idx 1)
     updateCocktailMarqueeState();
 
-    // Pre-roll ALL 3 En Barra videos silently while on Coctelería (idx 1) OR actively on En Barra (idx 2)
-    // on both desktop AND mobile so all 3 move live simultaneously with zero paused frame!
-    const shouldPreRoll = (clamped === 1 || clamped === 2);
-    if (shouldPreRoll) warmUpBarVideos();
-
-    document.querySelectorAll("#s3Reels video").forEach(v => {
-      if (shouldPreRoll) {
-        ensureVideoLoaded(v);
-        if (v.paused) v.play().catch(() => {});
-      } else {
-        if (!v.paused) v.pause();
+    // Keep lightweight fastdecode En Barra videos warm across Coctelería (1), En Barra (2), AND Café (3)
+    // so entering, leaving, AND returning to En Barra has ZERO pause-stall or frozen frame!
+    // When moving far away (0, 4, 5), defer pausing until AFTER the spread transition finishes (460ms).
+    clearTimeout(videoPauseTimer);
+    const inVideoZone = (clamped >= 1 && clamped <= 3);
+    if (inVideoZone) {
+      if (!lb.classList.contains("open")) {
+        playAllBarVideos();
       }
-    });
+    } else {
+      videoPauseTimer = setTimeout(() => {
+        if (currentSpread < 1 || currentSpread > 3) {
+          document.querySelectorAll("#s3Reels video").forEach(v => {
+            if (!v.paused) v.pause();
+          });
+        }
+      }, 460);
+    }
   }
 
   prevBtn.addEventListener("click", () => goToSpread(currentSpread - 1));
@@ -374,7 +381,7 @@
   });
 
   window.addEventListener("wheel", (e) => {
-    if (introRunning || document.getElementById("lb").classList.contains("open")) return;
+    if (introRunning || lb.classList.contains("open")) return;
     if (e.target.closest(".s2-thumbs")) return;
     const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (Math.abs(delta) < 18 || wheelLocked) return;
@@ -401,7 +408,6 @@
   }, { passive: true });
 
   document.addEventListener("keydown", (e) => {
-    const lb = document.getElementById("lb");
     if (e.key === "Escape") {
       if (lb.classList.contains("open")) { closeLightbox(); return; }
       if (introRunning) { disperseIntro(); return; }
@@ -544,17 +550,30 @@
   document.getElementById("drinkPrev").addEventListener("click", () => selectDrink(currentDrink - 1));
   document.getElementById("drinkNext").addEventListener("click", () => selectDrink(currentDrink + 1));
 
-  // Shared Lightbox (Images + Full-Screen Uncropped Videos — Always Moving, Tap to Zoom/Shrink)
-  const lb = document.getElementById("lb");
-  const lbImg = document.getElementById("lbImg");
-  const lbVid = document.getElementById("lbVid");
-  const lbCap = document.getElementById("lbCap");
+  // Shared GPU Lightbox (Zero-Stutter Video Zoom-In & Zoom-Out — Never Unloads Pipeline!)
+  let lbLoadedSrc = "";
+  let lbSourceVid = null;
 
   function closeLightbox() {
-    lb.classList.remove("open", "is-video");
+    if (!lb.classList.contains("open")) return;
+    const wasVideo = lb.classList.contains("is-video");
+    const sourceVid = lbSourceVid;
+    const resumeAt = wasVideo ? (lbVid.currentTime || 0) : 0;
+
+    lb.classList.remove("open");
     lbVid.pause();
-    lbVid.removeAttribute("src");
-    lbVid.load();
+    lbSourceVid = null;
+
+    // Defer time-sync + background reel resume by 1 frame so GPU close animation starts immediately with zero contention
+    if (wasVideo && currentSpread >= 1 && currentSpread <= 3) {
+      requestAnimationFrame(() => {
+        if (lb.classList.contains("open")) return;
+        if (sourceVid && resumeAt > 0 && Math.abs((sourceVid.currentTime || 0) - resumeAt) > 0.35) {
+          try { sourceVid.currentTime = resumeAt; } catch (_) {}
+        }
+        playAllBarVideos();
+      });
+    }
   }
 
   document.querySelectorAll("[data-video-zoom]").forEach(box => {
@@ -565,16 +584,37 @@
       ensureVideoLoaded(v);
       const src = v.getAttribute("src") || v.dataset.src;
       const startAt = v.currentTime || 0;
-      lb.classList.add("open", "is-video");
+      lbSourceVid = v;
+
+      // Free mobile hardware decoder slots by pausing the 2 non-selected background reels
+      document.querySelectorAll("#s3Reels video").forEach(other => {
+        if (other !== v && !other.paused) other.pause();
+      });
+
+      lbVid.poster = v.getAttribute("poster") || "";
       lbCap.textContent = titleEl ? titleEl.textContent : "";
-      lbVid.src = src;
+      lb.classList.add("is-video", "open");
+
       const syncAndPlay = () => {
-        try { if (startAt > 0 && lbVid.duration && startAt < lbVid.duration) lbVid.currentTime = startAt; } catch (_) {}
-        lbVid.play().catch(() => {});
+        if (!lb.classList.contains("open") || lbLoadedSrc !== src) return;
+        try {
+          if (startAt > 0 && lbVid.duration && startAt < lbVid.duration && Math.abs((lbVid.currentTime || 0) - startAt) > 0.35) {
+            lbVid.currentTime = startAt;
+          }
+        } catch (_) {}
+        lbVid.play().then(() => {
+          // Pause the source thumbnail reel once lightbox video is actively playing (max 1 decoder!)
+          if (lb.classList.contains("open") && !v.paused) v.pause();
+        }).catch(() => {});
       };
-      if (lbVid.readyState >= 1) syncAndPlay();
-      else lbVid.addEventListener("loadedmetadata", syncAndPlay, { once: true });
-      lbVid.play().catch(() => {});
+
+      if (lbLoadedSrc !== src) {
+        lbLoadedSrc = src;
+        lbVid.src = src;
+        lbVid.addEventListener("loadedmetadata", syncAndPlay, { once: true });
+      } else {
+        syncAndPlay();
+      }
     });
   });
 
@@ -639,7 +679,6 @@
     langSwitch.setAttribute("data-active", lang);
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
-      if (key === "mosaicWelcome" && introRunning) return;
       if (key.startsWith("nav")) {
         const i = Number(key.replace("nav", ""));
         if (t.nav[i]) el.textContent = t.nav[i];
@@ -647,6 +686,7 @@
         el.textContent = t[key];
       }
     });
+    if (!introRunning) renderWelcomeWords();
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();

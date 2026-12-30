@@ -158,25 +158,33 @@ img, video { display: block; }
   font-size: 21px;
   font-weight: 500;
   text-align: center;
-  min-height: 1.35em;
+  min-height: 1.4em;
   line-height: 1.35;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0 0.28em;
 }
-.mosaic-name.is-typing::after {
-  content: "";
+.w-mask {
   display: inline-block;
-  width: 1.5px;
-  height: 0.92em;
-  margin-left: 3px;
-  background: var(--accent);
-  border-radius: 1px;
-  animation: caretBlink 0.72s steps(1) infinite;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.06em 0.03em 0.14em;
+  margin: -0.06em -0.03em -0.14em;
 }
-@keyframes caretBlink {
-  0%, 55% { opacity: 1; }
-  56%, 100% { opacity: 0; }
+.w-word {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--wd, 0ms),
+              opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1) var(--wd, 0ms);
+}
+.mosaic-name.is-revealed .w-word {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
 }
 .mosaic-progress-track {
   width: min(220px, 56vw);
@@ -370,6 +378,8 @@ body:not(.intro-active) .folio { opacity: 1; }
   visibility: hidden;
   pointer-events: none;
   transform: translate3d(26px, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
   transition: opacity 0.40s var(--ease), transform 0.44s var(--ease), visibility 0.40s;
   contain: layout style;
 }
@@ -584,6 +594,9 @@ body:not(.intro-active) .folio { opacity: 1; }
   box-shadow: var(--shadow-md);
   background: #141514;
   cursor: zoom-in;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: paint;
 }
 .reel-box video { width: 100%; height: 100%; object-fit: cover; }
 .reel-btn {
@@ -897,20 +910,29 @@ body.is-cover .fluid-dock {
 .dock-item.is-active { color: #FFFFFF; }
 .dock-item svg { flex-shrink: 0; }
 
-/* Lightbox (Images + Full-Screen Uncropped Videos) */
+/* Lightbox (Images + Full-Screen Uncropped Videos — 100% GPU Composited) */
 .lb {
   position: fixed;
   inset: 0;
   z-index: 950;
   background: rgba(16, 18, 17, 0.93);
-  display: none;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
   padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 0.24s var(--ease), visibility 0.24s;
 }
-.lb.open { display: flex; }
+.lb.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
 .lb img,
 .lb video {
   max-width: 92vw;
@@ -921,6 +943,14 @@ body.is-cover .fluid-dock {
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   cursor: zoom-out;
+  transform: scale(0.95);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.28s var(--ease);
+}
+.lb.open img,
+.lb.open video {
+  transform: scale(1);
 }
 .lb video { display: none; }
 .lb.is-video img { display: none; }
@@ -1255,4 +1285,5 @@ body.is-cover .fluid-dock {
   .folio { opacity: 1 !important; transform: none !important; }
   .spread { transition: opacity 0.2s ease !important; transform: none !important; }
   .s4-card { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .w-word { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
