@@ -29,6 +29,7 @@
       s6Title: "Contacto",
       s6Note: "Disponible para entrevistas y pruebas de barra en Gandia y Valencia.",
       ctaWa: "Escribir por WhatsApp",
+      lblName: "Nombre",
       lblPhone: "Teléfono",
       ctaCv: "Descargar CV",
       waUrl: "https://wa.me/34631441188?text=Hola%20Rasul%2C%20he%20visto%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo.",
@@ -82,6 +83,7 @@
       s6Title: "Contact",
       s6Note: "Available for interviews and trial shifts in Gandia and Valencia.",
       ctaWa: "Message on WhatsApp",
+      lblName: "Name",
       lblPhone: "Phone",
       ctaCv: "Download CV",
       waUrl: "https://wa.me/34631441188?text=Hi%20Rasul%2C%20I%20viewed%20your%20portfolio%20and%20would%20like%20to%20connect.",
@@ -224,17 +226,7 @@
   }
 
   let barVideosWarmed = false;
-  function bindVideoState(v) {
-    if (v.dataset.bound) return;
-    v.dataset.bound = "1";
-    const col = v.closest(".reel-col");
-    const btn = col && col.querySelector(".reel-btn");
-    v.addEventListener("playing", () => { if (btn) btn.textContent = "❚❚"; });
-    v.addEventListener("pause", () => { if (btn) btn.textContent = "▶"; });
-  }
-
   function ensureVideoLoaded(v) {
-    bindVideoState(v);
     if (!v.getAttribute("src") && v.dataset.src) {
       v.preload = "auto";
       v.src = v.dataset.src;
@@ -274,7 +266,7 @@
     document.body.classList.remove("intro-active");
     mosaicStage.classList.add("is-done");
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
-    syncDockIndicator(true);
+    goToSpread(0, true);
     warmUpBarVideos();
   }
 
@@ -325,7 +317,6 @@
 
   prevBtn.addEventListener("click", () => goToSpread(currentSpread - 1));
   nextBtn.addEventListener("click", () => goToSpread(currentSpread + 1));
-  document.getElementById("brandHome").addEventListener("click", () => goToSpread(0));
   document.querySelectorAll("[data-go]").forEach(el => {
     el.addEventListener("click", () => goToSpread(Number(el.getAttribute("data-go"))));
   });
@@ -360,7 +351,7 @@
   document.addEventListener("keydown", (e) => {
     const lb = document.getElementById("lb");
     if (e.key === "Escape") {
-      if (lb.classList.contains("open")) { lb.classList.remove("open"); return; }
+      if (lb.classList.contains("open")) { closeLightbox(); return; }
       if (introRunning) { disperseIntro(); return; }
     }
     if (introRunning || lb.classList.contains("open")) return;
@@ -415,30 +406,54 @@
   document.getElementById("drinkPrev").addEventListener("click", () => selectDrink(currentDrink - 1));
   document.getElementById("drinkNext").addEventListener("click", () => selectDrink(currentDrink + 1));
 
-  // Spread 3: Videos (tap to pause/play individual reel)
-  document.querySelectorAll("[data-video-toggle]").forEach(box => {
+  // Shared Lightbox (Images + Full-Screen Uncropped Videos — Always Moving, Tap to Zoom/Shrink)
+  const lb = document.getElementById("lb");
+  const lbImg = document.getElementById("lbImg");
+  const lbVid = document.getElementById("lbVid");
+  const lbCap = document.getElementById("lbCap");
+
+  function closeLightbox() {
+    lb.classList.remove("open", "is-video");
+    lbVid.pause();
+    lbVid.removeAttribute("src");
+    lbVid.load();
+  }
+
+  document.querySelectorAll("[data-video-zoom]").forEach(box => {
     box.addEventListener("click", () => {
       const v = box.querySelector("video");
+      const titleEl = box.closest(".reel-col") && box.closest(".reel-col").querySelector(".reel-title");
       if (!v) return;
       ensureVideoLoaded(v);
-      if (v.paused) v.play().catch(() => {});
-      else v.pause();
+      const src = v.getAttribute("src") || v.dataset.src;
+      const startAt = v.currentTime || 0;
+      lb.classList.add("open", "is-video");
+      lbCap.textContent = titleEl ? titleEl.textContent : "";
+      lbVid.src = src;
+      const syncAndPlay = () => {
+        try { if (startAt > 0 && lbVid.duration && startAt < lbVid.duration) lbVid.currentTime = startAt; } catch (_) {}
+        lbVid.play().catch(() => {});
+      };
+      if (lbVid.readyState >= 1) syncAndPlay();
+      else lbVid.addEventListener("loadedmetadata", syncAndPlay, { once: true });
+      lbVid.play().catch(() => {});
     });
   });
 
-  // Spread 4 Lightbox
-  const lb = document.getElementById("lb");
-  const lbImg = document.getElementById("lbImg");
-  const lbCap = document.getElementById("lbCap");
   document.querySelectorAll("[data-zoom]").forEach(card => {
     card.addEventListener("click", () => {
+      lb.classList.remove("is-video");
+      lbVid.pause();
       lbImg.src = card.getAttribute("data-zoom");
       lbCap.textContent = card.getAttribute("data-zoom-title") || "";
       lb.classList.add("open");
     });
   });
-  document.getElementById("lbX").addEventListener("click", () => lb.classList.remove("open"));
-  lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+
+  document.getElementById("lbX").addEventListener("click", closeLightbox);
+  lbVid.addEventListener("click", closeLightbox);
+  lbImg.addEventListener("click", closeLightbox);
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
 
   // Spread 5 Ledger & Mobile Switch
   function renderLedger() {

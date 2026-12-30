@@ -211,13 +211,7 @@ body:not(.intro-active) .folio { opacity: 1; }
   max-width: var(--max-w);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-.brand-mark {
-  font-size: 23px;
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: -0.01em;
+  justify-content: flex-end;
 }
 .top-actions { display: flex; align-items: center; gap: 14px; }
 
@@ -573,25 +567,25 @@ body:not(.intro-active) .folio { opacity: 1; }
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   background: #141514;
-  cursor: pointer;
+  cursor: zoom-in;
 }
 .reel-box video { width: 100%; height: 100%; object-fit: cover; }
 .reel-btn {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.88);
+  right: 10px;
+  bottom: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.90);
   color: var(--ink);
-  font-size: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-  transition: transform 0.14s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease, background-color 0.16s ease;
 }
+.reel-box:hover .reel-btn { background: #FFFFFF; transform: scale(1.05); }
 .reel-btn:active { transform: scale(0.92); }
 .reel-title {
   font-size: 21px;
@@ -751,6 +745,7 @@ body:not(.intro-active) .folio { opacity: 1; }
   transition: border-color 0.18s ease;
 }
 .c-line:hover { border-color: var(--accent); }
+.c-line-static:hover { border-color: var(--border); }
 .c-lbl { font-size: 12.5px; color: var(--muted); }
 .c-val { font-size: 14.5px; color: var(--ink); font-weight: 500; }
 
@@ -863,12 +858,12 @@ body.is-cover .fluid-dock {
 .dock-item.is-active { color: #FFFFFF; }
 .dock-item svg { flex-shrink: 0; }
 
-/* Lightbox */
+/* Lightbox (Images + Full-Screen Uncropped Videos) */
 .lb {
   position: fixed;
   inset: 0;
   z-index: 950;
-  background: rgba(20, 22, 21, 0.92);
+  background: rgba(16, 18, 17, 0.93);
   display: none;
   flex-direction: column;
   align-items: center;
@@ -877,22 +872,37 @@ body.is-cover .fluid-dock {
   padding: 24px;
 }
 .lb.open { display: flex; }
-.lb img { max-width: 92vw; max-height: 82dvh; object-fit: contain; border-radius: 10px; }
-.lb-cap { font-size: 22px; color: #FFFFFF; }
+.lb img,
+.lb video {
+  max-width: 92vw;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+}
+.lb video { display: none; }
+.lb.is-video img { display: none; }
+.lb.is-video video { display: block; }
+.lb-cap { font-size: 21px; color: #FFFFFF; }
 .lb-x {
   position: fixed;
   top: 18px;
-  right: 22px;
-  width: 38px;
-  height: 38px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
-  font-size: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.16s ease, transform 0.12s ease;
 }
+.lb-x:hover { background: rgba(255, 255, 255, 0.26); }
+.lb-x:active { transform: scale(0.93); }
 
 /* =========================================================================
    RESPONSIVE MOBILE — Dynamic Expanding Icon Dock (Zero Clipping!)
@@ -1035,12 +1045,11 @@ body.is-cover .fluid-dock {
     pointer-events: none;
   }
   .reel-btn {
-    width: 28px;
-    height: 28px;
-    right: 10px;
-    bottom: 10px;
-    border-radius: 8px;
-    font-size: 9px;
+    width: 26px;
+    height: 26px;
+    right: 9px;
+    bottom: 9px;
+    border-radius: 7px;
     z-index: 3;
   }
 
