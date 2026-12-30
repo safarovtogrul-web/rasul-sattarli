@@ -152,12 +152,17 @@
   let introRunning = true;
   let reelsOpen = false;
   let deskTheaterOpen = false;
+  let hasUserClosedSpotlight = false;
   let activeReelIdx = 0;
   let hasAutoDemoedReels = false;
   let reelsAutoTimer = null;
   let reelsHintTimer = null;
-  let thCueTimer = null;
+  let spotAutoTimer = null;
+  let drinkAutoTimer = null;
+  let drinkHoverPaused = false;
   let reelsWheelLock = false;
+  const SPOTLIGHT_MS = 7500;
+  const DRINK_AUTO_MS = 4800;
 
   const mosaicStage = document.getElementById("mosaic-stage");
   const mosaicRect = document.getElementById("mosaicRect");
@@ -176,17 +181,12 @@
   const lbCap = document.getElementById("lbCap");
   const s3StageShell = document.getElementById("s3StageShell");
   const s3Theater = document.getElementById("s3Theater");
-  const thFeature = document.getElementById("thFeature");
-  const thVideo = document.getElementById("thVideo");
-  const thTitle = document.getElementById("thTitle");
-  const thCount = document.getElementById("thCount");
-  const thCue = document.getElementById("thCue");
-  const thCueText = document.getElementById("thCueText");
+  const spotStage = document.getElementById("spotStage");
   const thSegs = Array.from(document.querySelectorAll("#thSegs .r-seg"));
   const thPrevBtn = document.getElementById("thPrev");
   const thNextBtn = document.getElementById("thNext");
-  const thGridBtn = document.getElementById("thGridBtn");
-  const thFilmstrip = document.getElementById("thFilmstrip");
+  const thCloseBtn = document.getElementById("thCloseBtn");
+  const s2ProgressFill = document.getElementById("s2ProgressFill");
   const reelsOverlay = document.getElementById("reelsOverlay");
   const reelsStage = document.getElementById("reelsStage");
   const reelsViewport = document.getElementById("reelsViewport");
@@ -241,8 +241,12 @@
     syncDockIndicator(true);
     syncS5Slider(true);
     updateCocktailMarqueeState();
+    syncDesktopCocktailShowcase();
     if (reelsOpen && !isMobileViewport()) closeReels(true);
     if (deskTheaterOpen && isMobileViewport()) closeDesktopTheater(true);
+    if (!isMobileViewport() && currentSpread === 2 && !deskTheaterOpen && !hasUserClosedSpotlight && !introRunning) {
+      openDesktopTheater(activeReelIdx);
+    }
     if (introRunning && !mosaicStage.classList.contains("is-dispersing")) {
       computeMosaicTargetFrame();
     }
@@ -406,6 +410,11 @@
 
   function playAllBarVideos() {
     if (reelsOpen || deskTheaterOpen) return;
+    // Mobile: keep all 6 ultra-light puzzle tiles live; Desktop: keep mosaic calm (single hover-to-preview)
+    if (!isMobileViewport()) {
+      pauseAllGridVideos();
+      return;
+    }
     warmUpBarVideos();
     document.querySelectorAll("#s3Puzzle video").forEach(v => {
       ensureVideoLoaded(v);
@@ -446,11 +455,11 @@
     prevBtn.disabled = clamped === 0;
     nextBtn.disabled = clamped === spreads.length - 1;
 
-    // Mobile slow infinite leftward marquee ONLY on Coctelería (idx 1)
+    // Spread 2 motion: Mobile = slow leftward thumbnail marquee | Desktop = subtle auto-showcase + living drift
     updateCocktailMarqueeState();
+    syncDesktopCocktailShowcase();
 
-    // Keep ultra-light fastdecode En Barra puzzle loops warm across Spreads 1-3;
-    // when moving far away (0, 4, 5), defer pausing until AFTER spread glide finishes (650ms).
+    // Spread 3 media lifecycle
     clearTimeout(videoPauseTimer);
     const inVideoZone = (clamped >= 1 && clamped <= 3);
     if (inVideoZone) {
@@ -465,24 +474,26 @@
       }, 650);
     }
 
-    // First-visit ONLY auto-demo: show all 6 live puzzle tiles briefly, then open native viewer
-    // (Mobile: Vertical Full-Screen Reels | Desktop: Widescreen Split Cinema Stage)
+    // Spread 3 Desktop: open directly into Centered Cinematic Spotlight (1 active video, flanking cards shadowed)
+    // unless the user explicitly clicked X to pick from the calm 6-tile mosaic.
+    if (clamped === 2 && !isMobileViewport() && !hasUserClosedSpotlight && !deskTheaterOpen && !introRunning) {
+      openDesktopTheater(activeReelIdx);
+      return;
+    }
+
+    // Spread 3 Mobile: first-visit ONLY auto-demo from 6 live puzzle tiles into vertical Reels
     if (
       clamped === 2 &&
+      isMobileViewport() &&
       !hasAutoDemoedReels &&
       !reelsOpen &&
-      !deskTheaterOpen &&
       !introRunning &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       reelsAutoTimer = setTimeout(() => {
-        if (currentSpread === 2 && !hasAutoDemoedReels && !reelsOpen && !deskTheaterOpen && !introRunning) {
-          if (isMobileViewport()) {
-            const firstTile = document.querySelector('.reel-tile[data-reel-idx="0"]');
-            openReels(0, firstTile);
-          } else {
-            openDesktopTheater(0);
-          }
+        if (currentSpread === 2 && isMobileViewport() && !hasAutoDemoedReels && !reelsOpen && !introRunning) {
+          const firstTile = document.querySelector('.reel-tile[data-reel-idx="0"]');
+          openReels(0, firstTile);
         }
       }, 1050);
     }
@@ -545,7 +556,7 @@
       return;
     }
     if (deskTheaterOpen) {
-      if (e.key === "Escape") { closeDesktopTheater(false); return; }
+      if (e.key === "Escape") { hasUserClosedSpotlight = true; closeDesktopTheater(false); return; }
       if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); nextDesktopReel(); return; }
       if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); prevDesktopReel(); return; }
     }
@@ -675,6 +686,70 @@
     updateFeaturedDrink(false);
   }
 
+  function stopDesktopCocktailShowcase() {
+    clearTimeout(drinkAutoTimer);
+    drinkAutoTimer = null;
+    if (s2Wrap) {
+      s2Wrap.classList.remove("is-living", "is-paused");
+    }
+    if (s2ProgressFill) {
+      s2ProgressFill.classList.remove("is-running");
+    }
+  }
+
+  function restartDesktopCocktailCycle() {
+    clearTimeout(drinkAutoTimer);
+    drinkAutoTimer = null;
+    const canRun = (
+      currentSpread === 1 &&
+      !isMobileViewport() &&
+      !drinkHoverPaused &&
+      !document.hidden &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (!s2Wrap || !s2ProgressFill) return;
+
+    s2Wrap.classList.remove("is-living");
+    s2ProgressFill.classList.remove("is-running");
+    if (!canRun) return;
+
+    void s2Wrap.offsetWidth;
+    s2Wrap.classList.add("is-living");
+    s2ProgressFill.classList.add("is-running");
+    drinkAutoTimer = setTimeout(() => {
+      if (currentSpread === 1 && !isMobileViewport() && !drinkHoverPaused && !document.hidden) {
+        selectDrink(currentDrink + 1);
+      }
+    }, DRINK_AUTO_MS);
+  }
+
+  function syncDesktopCocktailShowcase() {
+    if (currentSpread !== 1 || isMobileViewport()) {
+      stopDesktopCocktailShowcase();
+      return;
+    }
+    if (!drinkHoverPaused) {
+      restartDesktopCocktailCycle();
+    }
+  }
+
+  const s2GridEl = document.querySelector(".s2-grid");
+  if (s2GridEl) {
+    s2GridEl.addEventListener("pointerenter", () => {
+      if (isMobileViewport() || currentSpread !== 1) return;
+      drinkHoverPaused = true;
+      clearTimeout(drinkAutoTimer);
+      drinkAutoTimer = null;
+      if (s2Wrap) s2Wrap.classList.add("is-paused");
+    });
+    s2GridEl.addEventListener("pointerleave", () => {
+      if (isMobileViewport()) return;
+      drinkHoverPaused = false;
+      if (s2Wrap) s2Wrap.classList.remove("is-paused");
+      if (currentSpread === 1) restartDesktopCocktailCycle();
+    });
+  }
+
   function updateFeaturedDrink(instant) {
     const d = I18N[lang].drinks[currentDrink];
     const apply = () => {
@@ -683,6 +758,10 @@
       s2MainTitle.textContent = d.t;
       s2Wrap.classList.toggle("is-contain", !!d.contain);
       s2Wrap.classList.remove("is-swapping");
+      if (currentSpread === 1 && !isMobileViewport()) {
+        if (!drinkHoverPaused) restartDesktopCocktailCycle();
+        else if (s2ProgressFill) s2ProgressFill.classList.remove("is-running");
+      }
     };
     if (instant) apply();
     else { s2Wrap.classList.add("is-swapping"); setTimeout(apply, 110); }
@@ -877,142 +956,137 @@
   }
 
   /* =====================================================================
-     DESKTOP-NATIVE WIDESCREEN CINEMA STAGE (Split Feature + 3x2 Filmstrip)
+     DESKTOP-NATIVE CENTERED CINEMATIC SPOTLIGHT (1 Center Hero + Shadowed Flanks)
      ===================================================================== */
-  let thFilmVideos = [];
-  let thLoadedSrc = "";
-  let thSwitchTimer = null;
+  let spotCards = [];
+  let spotVideos = [];
 
-  function buildDesktopFilmstrip() {
-    if (!thFilmstrip) return;
-    thFilmstrip.innerHTML = REELS_DATA.map((r, i) => `
-      <button type="button" class="th-card ${i === activeReelIdx ? "is-active" : ""}" data-th-idx="${i}" role="option" aria-selected="${i === activeReelIdx}" aria-label="${getReelTitle(i)}">
-        <video muted loop playsinline preload="none" poster="${r.poster}" data-src="${r.gridSrc}" style="object-position:${r.pos}"></video>
-        <span class="th-card-dot" aria-hidden="true"></span>
-        <span class="th-card-title serif">${getReelTitle(i)}</span>
+  function computeSpotPos(idx, active) {
+    const n = REELS_DATA.length;
+    const diff = (idx - active + n) % n;
+    if (diff === 0) return 0;
+    if (diff === 1) return 1;
+    if (diff === 2) return 2;
+    if (diff === n - 1) return -1;
+    if (diff === n - 2) return -2;
+    return 3;
+  }
+
+  function buildDesktopSpotlight() {
+    if (!spotStage) return;
+    spotStage.innerHTML = REELS_DATA.map((r, i) => `
+      <button type="button" class="spot-card" data-spot-idx="${i}" data-pos="0" aria-label="${getReelTitle(i)}">
+        <video muted loop playsinline preload="none" poster="${r.poster}" data-src="${r.src}" style="object-position:${r.pos}"></video>
+        <div class="spot-meta">
+          <span class="spot-count">${i + 1} / ${REELS_DATA.length}</span>
+          <h3 class="spot-title serif">${getReelTitle(i)}</h3>
+        </div>
       </button>
     `).join("");
-    thFilmVideos = Array.from(thFilmstrip.querySelectorAll("video"));
-    thFilmstrip.querySelectorAll(".th-card").forEach(card => {
+
+    spotCards = Array.from(spotStage.querySelectorAll(".spot-card"));
+    spotVideos = Array.from(spotStage.querySelectorAll("video"));
+
+    spotCards.forEach(card => {
       card.addEventListener("click", () => {
-        hideDesktopCue();
-        selectDesktopReel(Number(card.getAttribute("data-th-idx")), false);
+        const idx = Number(card.getAttribute("data-spot-idx"));
+        if (idx !== activeReelIdx) {
+          selectDesktopReel(idx);
+        }
       });
     });
   }
-  buildDesktopFilmstrip();
+  buildDesktopSpotlight();
 
-  function hideDesktopCue() {
-    clearTimeout(thCueTimer);
-    if (thCue) thCue.classList.remove("is-visible");
+  function stopSpotlightAuto() {
+    clearTimeout(spotAutoTimer);
+    spotAutoTimer = null;
   }
 
-  function showDesktopCue(isLast) {
-    if (!thCue || !thCueText) return;
-    clearTimeout(thCueTimer);
-    thCueText.textContent = isLast ? I18N[lang].thCueEnd : I18N[lang].thCue;
-    thCue.classList.add("is-visible");
-    thCueTimer = setTimeout(() => {
-      thCue.classList.remove("is-visible");
-    }, isLast ? 2600 : 3800);
+  function restartSpotlightAuto() {
+    stopSpotlightAuto();
+    if (!deskTheaterOpen || currentSpread !== 2 || isMobileViewport() || document.hidden) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    thSegs.forEach((seg, i) => {
+      seg.classList.remove("is-current", "is-seen");
+      if (i < activeReelIdx) seg.classList.add("is-seen");
+    });
+    const curSeg = thSegs[activeReelIdx];
+    if (curSeg) {
+      void curSeg.offsetWidth;
+      curSeg.classList.add("is-current");
+    }
+
+    spotAutoTimer = setTimeout(() => {
+      if (deskTheaterOpen && currentSpread === 2 && !isMobileViewport() && !document.hidden) {
+        nextDesktopReel();
+      }
+    }, SPOTLIGHT_MS);
   }
 
   function updateDesktopTheaterUI() {
-    if (!thTitle || !thCount) return;
-    thTitle.textContent = getReelTitle(activeReelIdx);
-    thCount.textContent = `${activeReelIdx + 1} / ${REELS_DATA.length}`;
-    thSegs.forEach((seg, i) => {
-      seg.classList.toggle("is-current", i === activeReelIdx);
-      seg.classList.toggle("is-seen", i < activeReelIdx);
+    spotCards.forEach((card, i) => {
+      const pos = computeSpotPos(i, activeReelIdx);
+      card.setAttribute("data-pos", String(pos));
+      card.setAttribute("aria-current", pos === 0 ? "true" : "false");
+      card.setAttribute("aria-label", getReelTitle(i));
+      const titleEl = card.querySelector(".spot-title");
+      if (titleEl) titleEl.textContent = getReelTitle(i);
     });
-    if (thPrevBtn) thPrevBtn.disabled = activeReelIdx === 0;
-    if (thFilmstrip) {
-      thFilmstrip.querySelectorAll(".th-card").forEach((card, i) => {
-        const active = i === activeReelIdx;
-        card.classList.toggle("is-active", active);
-        card.setAttribute("aria-selected", active ? "true" : "false");
-        const titleEl = card.querySelector(".th-card-title");
-        if (titleEl) titleEl.textContent = getReelTitle(i);
-        card.setAttribute("aria-label", getReelTitle(i));
+    if (!deskTheaterOpen) {
+      thSegs.forEach((seg, i) => {
+        seg.classList.toggle("is-seen", i < activeReelIdx);
+        seg.classList.remove("is-current");
       });
     }
   }
 
-  function selectDesktopReel(idx, instant) {
-    const clamped = Math.max(0, Math.min(REELS_DATA.length - 1, idx));
-    const item = REELS_DATA[clamped];
-    activeReelIdx = clamped;
+  function selectDesktopReel(idx) {
+    const n = REELS_DATA.length;
+    activeReelIdx = ((idx % n) + n) % n;
     updateDesktopTheaterUI();
-    if (!thVideo || !item) return;
 
-    const applyVideo = () => {
-      thVideo.poster = item.poster;
-      if (thLoadedSrc !== item.src) {
-        thLoadedSrc = item.src;
-        thVideo.src = item.src;
+    // ONLY the centered hero plays in HD; flanking videos remain paused in cinematic shadow!
+    const nextIdx = (activeReelIdx + 1) % n;
+    spotVideos.forEach((v, i) => {
+      if (i === activeReelIdx) {
+        ensureVideoLoaded(v);
+        try { v.currentTime = 0; } catch (_) {}
+        v.play().catch(() => {});
       } else {
-        try { thVideo.currentTime = 0; } catch (_) {}
+        if (!v.paused) v.pause();
+        if (i === nextIdx) ensureVideoLoaded(v);
       }
-      thVideo.play().catch(() => {});
-      if (thFeature) thFeature.classList.remove("is-switching");
-    };
+    });
 
-    clearTimeout(thSwitchTimer);
-    if (instant) {
-      applyVideo();
-    } else {
-      if (thFeature) thFeature.classList.add("is-switching");
-      thSwitchTimer = setTimeout(applyVideo, 95);
-    }
-
-    if (!instant && clamped === REELS_DATA.length - 1) {
-      setTimeout(() => {
-        if (deskTheaterOpen && activeReelIdx === REELS_DATA.length - 1) {
-          showDesktopCue(true);
-        }
-      }, 420);
-    }
+    restartSpotlightAuto();
   }
 
   function openDesktopTheater(startIdx) {
     if (!s3StageShell || !s3Theater) return;
     clearTimeout(reelsAutoTimer);
-    hasAutoDemoedReels = true;
     deskTheaterOpen = true;
     pauseAllGridVideos();
 
     s3StageShell.classList.add("is-theater");
     s3Theater.setAttribute("aria-hidden", "false");
-    selectDesktopReel(startIdx, true);
-
-    // Play lightweight 3x2 studio filmstrip loops beside the HD feature player
-    thFilmVideos.forEach(v => {
-      ensureVideoLoaded(v);
-      if (v.paused) v.play().catch(() => {});
-    });
-
-    const isLast = startIdx === REELS_DATA.length - 1;
-    clearTimeout(thCueTimer);
-    thCueTimer = setTimeout(() => {
-      if (deskTheaterOpen) showDesktopCue(isLast);
-    }, 340);
+    selectDesktopReel(startIdx);
   }
 
   function closeDesktopTheater(instant) {
     if (!deskTheaterOpen) return;
     deskTheaterOpen = false;
-    hasAutoDemoedReels = true;
     clearTimeout(reelsAutoTimer);
-    clearTimeout(thSwitchTimer);
-    hideDesktopCue();
+    stopSpotlightAuto();
 
-    if (thVideo && !thVideo.paused) thVideo.pause();
-    thFilmVideos.forEach(v => { if (!v.paused) v.pause(); });
+    spotVideos.forEach(v => { if (!v.paused) v.pause(); });
+    thSegs.forEach(seg => seg.classList.remove("is-current"));
 
     if (s3StageShell) s3StageShell.classList.remove("is-theater");
     if (s3Theater) s3Theater.setAttribute("aria-hidden", "true");
 
-    // Resume all 6 interlocking puzzle tiles live on screen!
+    // Mobile resumes all 6 grid loops; Desktop keeps mosaic calm (single tile hover preview)
     setTimeout(() => {
       if (!deskTheaterOpen && !reelsOpen && currentSpread >= 1 && currentSpread <= 3) {
         playAllBarVideos();
@@ -1022,37 +1096,63 @@
 
   function nextDesktopReel() {
     if (!deskTheaterOpen) return;
-    hideDesktopCue();
-    if (activeReelIdx < REELS_DATA.length - 1) {
-      selectDesktopReel(activeReelIdx + 1, false);
-    } else {
-      // End of desktop Cinema tour -> smoothly return to the live moving 6-tile puzzle grid!
-      closeDesktopTheater(false);
-    }
+    selectDesktopReel(activeReelIdx + 1);
   }
 
   function prevDesktopReel() {
     if (!deskTheaterOpen) return;
-    hideDesktopCue();
-    if (activeReelIdx > 0) {
-      selectDesktopReel(activeReelIdx - 1, false);
-    }
+    selectDesktopReel(activeReelIdx - 1);
   }
 
   if (thPrevBtn) thPrevBtn.addEventListener("click", prevDesktopReel);
   if (thNextBtn) thNextBtn.addEventListener("click", nextDesktopReel);
-  if (thGridBtn) thGridBtn.addEventListener("click", () => closeDesktopTheater(false));
+  if (thCloseBtn) {
+    thCloseBtn.addEventListener("click", () => {
+      hasUserClosedSpotlight = true;
+      closeDesktopTheater(false);
+    });
+  }
 
-  // Click any of the 6 puzzle tiles -> Mobile: Vertical Reels | Desktop: Widescreen Cinema Stage!
+  // Click any of the 6 puzzle tiles -> Mobile: Vertical Reels | Desktop: Centered Cinema Spotlight!
+  // On Desktop mosaic, hovering a single tile previews ONLY that video (zero multi-video clutter).
   document.querySelectorAll(".reel-tile[data-reel-idx]").forEach(tile => {
+    const vid = tile.querySelector("video");
+    tile.addEventListener("pointerenter", () => {
+      if (isMobileViewport() || deskTheaterOpen || !vid) return;
+      ensureVideoLoaded(vid);
+      vid.play().catch(() => {});
+    });
+    tile.addEventListener("pointerleave", () => {
+      if (isMobileViewport() || deskTheaterOpen || !vid) return;
+      if (!vid.paused) vid.pause();
+    });
     tile.addEventListener("click", () => {
       const idx = Number(tile.getAttribute("data-reel-idx"));
       if (isMobileViewport()) {
         openReels(idx, tile);
       } else {
+        hasUserClosedSpotlight = false;
         openDesktopTheater(idx);
       }
     });
+  });
+
+  // Pause timers cleanly when browser tab is hidden and resume when visible
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopSpotlightAuto();
+      stopDesktopCocktailShowcase();
+      spotVideos.forEach(v => { if (!v.paused) v.pause(); });
+    } else {
+      if (deskTheaterOpen && currentSpread === 2 && !isMobileViewport()) {
+        const activeVid = spotVideos[activeReelIdx];
+        if (activeVid) activeVid.play().catch(() => {});
+        restartSpotlightAuto();
+      }
+      if (currentSpread === 1 && !isMobileViewport() && !drinkHoverPaused) {
+        restartDesktopCocktailCycle();
+      }
+    }
   });
 
   if (reelsCloseBtn) reelsCloseBtn.addEventListener("click", () => closeReels(false));

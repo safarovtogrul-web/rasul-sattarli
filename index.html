@@ -136,6 +136,7 @@
                 <button type="button" class="photo-nav photo-nav-next" id="drinkNext" aria-label="Cóctel siguiente">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
+                <div class="s2-progress-track" aria-hidden="true"><span class="s2-progress-fill" id="s2ProgressFill"></span></div>
               </div>
               <div class="s2-caption-bar">
                 <h3 class="s2-drink-title serif" id="s2MainTitle">Espresso Martini</h3>
@@ -149,7 +150,7 @@
         </div>
       </article>
 
-      <!-- SPREAD 3 — EN BARRA (6-Video Puzzle -> Mobile Reels / Desktop Widescreen Cinema Stage) -->
+      <!-- SPREAD 3 — EN BARRA (6-Video Puzzle -> Mobile Reels / Desktop Centered Cinema Spotlight) -->
       <article class="spread spread-videos" id="spreadVideos" data-index="2" aria-label="En Barra">
         <div class="spread-box spread-centered">
           <div class="page-head">
@@ -158,7 +159,7 @@
           </div>
 
           <div class="s3-stage-shell" id="s3StageShell">
-            <!-- Interlocking 6-Video Live Puzzle Grid -->
+            <!-- Interlocking 6-Video Puzzle Grid (Mobile: live loops | Desktop: calm hover-preview picker) -->
             <div class="s3-puzzle" id="s3Puzzle">
               <button type="button" class="reel-tile rt-0" data-reel-idx="0" aria-label="Coctelería">
                 <video muted loop playsinline preload="none" poster="./assets/vid/bar-mixing-bw-poster.jpg" data-src="./assets/vid/grid-mixing.mp4"></video>
@@ -197,46 +198,34 @@
               </button>
             </div>
 
-            <!-- Desktop-Native Widescreen Cinema Stage (Split Feature + Live 3x2 Studio Filmstrip) -->
+            <!-- Desktop-Native Centered Cinematic Spotlight Carousel -->
             <div class="s3-theater" id="s3Theater" aria-hidden="true">
-              <div class="theater-feature" id="thFeature">
-                <div class="th-segs" id="thSegs" aria-hidden="true">
-                  <span class="r-seg"></span><span class="r-seg"></span><span class="r-seg"></span>
-                  <span class="r-seg"></span><span class="r-seg"></span><span class="r-seg"></span>
-                </div>
-                <video id="thVideo" muted loop playsinline preload="none"></video>
-                <div class="th-hud">
-                  <div class="th-cue" id="thCue" aria-hidden="true">
-                    <span id="thCueText">Siguiente vídeo</span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              <div class="spot-stage" id="spotStage" aria-live="polite"></div>
+
+              <!-- Anchored Center Spotlight Chrome (6-segment live progress bar + Close X) -->
+              <div class="spot-chrome" aria-hidden="false">
+                <div class="spot-top-bar">
+                  <div class="th-segs" id="thSegs" aria-hidden="true">
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
+                    <span class="r-seg"><i class="r-seg-fill"></i></span>
                   </div>
-                  <div class="th-hud-row">
-                    <div>
-                      <span class="th-count" id="thCount">1 / 6</span>
-                      <h3 class="th-title serif" id="thTitle">Coctelería</h3>
-                    </div>
-                    <div class="th-arrows">
-                      <button type="button" class="th-step-btn" id="thPrev" aria-label="Vídeo anterior">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                      </button>
-                      <button type="button" class="th-step-btn" id="thNext" aria-label="Siguiente vídeo">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                      </button>
-                    </div>
-                  </div>
+                  <button type="button" class="spot-close" id="thCloseBtn" aria-label="Ver todos los vídeos">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
                 </div>
               </div>
 
-              <div class="theater-side">
-                <div class="th-side-head">
-                  <span class="th-side-lbl" data-i18n="thShelfLabel">Secuencia en barra</span>
-                  <button type="button" class="th-grid-btn" id="thGridBtn">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                    <span data-i18n="thGridBtn">Vista mosaico</span>
-                  </button>
-                </div>
-                <div class="th-filmstrip" id="thFilmstrip" role="listbox" aria-label="Seleccionar vídeo"></div>
-              </div>
+              <!-- Tactile Prev / Next Arrows Flanking the Centered Hero Video -->
+              <button type="button" class="spot-nav spot-nav-prev" id="thPrev" aria-label="Vídeo anterior">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="spot-nav spot-nav-next" id="thNext" aria-label="Siguiente vídeo">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -252,15 +241,21 @@
 
           <div class="s4-row">
             <figure class="s4-card" data-zoom="./assets/img/coffee-five-tulip.webp" data-zoom-title="Five Baku · Flat White">
-              <img src="./assets/img/coffee-five-tulip.webp" alt="Flat white tulip en Five Baku" decoding="async">
+              <div class="s4-img-wrap">
+                <img src="./assets/img/coffee-five-tulip.webp" alt="Flat white tulip en Five Baku" decoding="async">
+              </div>
               <figcaption class="serif">Five Baku · Flat White</figcaption>
             </figure>
             <figure class="s4-card" data-zoom="./assets/img/coffee-double-swan.webp" data-zoom-title="Servicio Doble · Cisne">
-              <img src="./assets/img/coffee-double-swan.webp" alt="Latte art cisne doble" decoding="async">
+              <div class="s4-img-wrap">
+                <img src="./assets/img/coffee-double-swan.webp" alt="Latte art cisne doble" decoding="async">
+              </div>
               <figcaption class="serif" data-i18n="c2Name">Servicio Doble · Cisne</figcaption>
             </figure>
             <figure class="s4-card" data-zoom="./assets/img/coffee-swan-closeup.webp" data-zoom-title="Latte Art · Cisne">
-              <img src="./assets/img/coffee-swan-closeup.webp" alt="Detalle latte art cisne" decoding="async">
+              <div class="s4-img-wrap">
+                <img src="./assets/img/coffee-swan-closeup.webp" alt="Detalle latte art cisne" decoding="async">
+              </div>
               <figcaption class="serif" data-i18n="c3Name">Latte Art · Cisne</figcaption>
             </figure>
           </div>
