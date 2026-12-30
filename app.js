@@ -173,44 +173,38 @@
     syncDockIndicator(true);
     syncS5Slider(true);
     updateCocktailMarqueeState();
-    if (introRunning) computeTileConvergenceVectors();
+    if (introRunning && !mosaicStage.classList.contains("is-dispersing")) {
+      computeMosaicTargetFrame();
+    }
   });
 
   /* =====================================================================
-     3.5-SECOND LIVING PUZZLE MOSAIC -> UNIFIED INWARD CONVERGENCE MORPH
+     3.5-SECOND LIVING PUZZLE MOSAIC -> FLUSH JIGSAW-LOCK MORPH TO PORTADA
      ===================================================================== */
-  const spreadStageEl = document.getElementById("spreadStage");
+  const s1GridEl = document.querySelector(".s1-grid");
 
-  function computeTileConvergenceVectors() {
-    const stageBox = spreadStageEl
-      ? spreadStageEl.getBoundingClientRect()
-      : mosaicRect.getBoundingClientRect();
-    const cx = stageBox.left + stageBox.width / 2;
-    const cy = stageBox.top + stageBox.height / 2;
-    const tiles = Array.from(mosaicRect.querySelectorAll(".m-tile"));
+  function computeMosaicTargetFrame() {
+    if (!s1GridEl || !mosaicRect) return;
+    // Measure natural un-transformed mosaicRect vs exact Portada .s1-grid bounds
+    const src = mosaicRect.getBoundingClientRect();
+    const dst = s1GridEl.getBoundingClientRect();
+    if (!src.width || !src.height || !dst.width || !dst.height) return;
 
-    const metrics = tiles.map(tile => {
-      const b = tile.getBoundingClientRect();
-      const tx = b.left + b.width / 2;
-      const ty = b.top + b.height / 2;
-      const dx = cx - tx;
-      const dy = cy - ty;
-      return { tile, dx, dy, dist: Math.hypot(dx, dy) };
-    });
+    const dx = Math.round((dst.left + dst.width / 2) - (src.left + src.width / 2));
+    const dy = Math.round((dst.top + dst.height / 2) - (src.top + src.height / 2));
+    const sx = dst.width / src.width;
+    const sy = dst.height / src.height;
+    const maxS = Math.max(sx, sy);
+    // Inverse inner media scale keeps every tile photo/video 100% undistorted while frame shrinks!
+    const invSx = (maxS / sx).toFixed(4);
+    const invSy = (maxS / sy).toFixed(4);
 
-    const maxDist = Math.max(...metrics.map(m => m.dist), 1);
-
-    metrics.forEach(({ tile, dx, dy, dist }) => {
-      const isAnchor = tile.classList.contains("is-anchor");
-      tile.style.setProperty("--dx", Math.round(dx) + "px");
-      tile.style.setProperty("--dy", Math.round(dy) + "px");
-      // Outer tiles lead inward so the puzzle folds smoothly like a closing shutter into the center stack
-      const delay = isAnchor ? 40 : Math.round((1 - dist / maxDist) * 75);
-      tile.style.setProperty("--delay", delay + "ms");
-      // Subtle curated stack angle for non-anchor tiles as they compact
-      const rot = isAnchor ? 0 : Math.max(-4, Math.min(4, Math.round((dx * dy) / 24000)));
-      tile.style.setProperty("--rot", rot + "deg");
-    });
+    mosaicRect.style.setProperty("--mx", dx + "px");
+    mosaicRect.style.setProperty("--my", dy + "px");
+    mosaicRect.style.setProperty("--msx", sx.toFixed(4));
+    mosaicRect.style.setProperty("--msy", sy.toFixed(4));
+    mosaicRect.style.setProperty("--inv-sx", invSx);
+    mosaicRect.style.setProperty("--inv-sy", invSy);
   }
 
   const mosaicWelcomeEl = document.getElementById("mosaicWelcome");
@@ -250,7 +244,7 @@
     clearTimeout(welcomeRevealTimer);
     introRunning = true;
 
-    // Reset to spread 0 BEFORE convergence so ZERO layout/DOM writes happen mid-morph
+    // Reset to spread 0 BEFORE morph so ZERO layout/DOM writes happen mid-animation
     goToSpread(0, true);
     document.body.classList.add("intro-active");
     mosaicStage.classList.remove("is-done", "is-dispersing");
@@ -263,9 +257,9 @@
 
     runWelcomeReveal();
 
-    // Pre-compute convergence vectors and dock coordinates 3.5s BEFORE morph starts!
+    // Pre-compute exact mosaic -> Portada frame geometry 3.5s BEFORE morph starts!
     requestAnimationFrame(() => {
-      computeTileConvergenceVectors();
+      computeMosaicTargetFrame();
       syncDockIndicator(true);
       requestAnimationFrame(() => {
         mosaicProgress.classList.add("running");
@@ -297,7 +291,7 @@
     clearTimeout(introTimer);
     clearTimeout(welcomeRevealTimer);
 
-    // Freeze decoded video frames 2 frames BEFORE converging tiles so GPU uploads zero video textures mid-morph!
+    // Freeze decoded video frames 2 frames BEFORE morphing so GPU uploads zero video textures mid-glide!
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
 
     requestAnimationFrame(() => {
@@ -305,17 +299,17 @@
         if (!introRunning) return;
         mosaicStage.classList.add("is-dispersing");
 
-        // Unfold unified Portada right at the peak moment the puzzle compacts in the center
+        // Reveal live Portada directly inside the locked mosaic frame right as pieces snap flush
         revealTimer = setTimeout(() => {
           document.body.classList.remove("intro-active");
-        }, 320);
+        }, 440);
 
         cleanupTimer = setTimeout(() => {
           mosaicStage.classList.add("is-done");
           introRunning = false;
           // Delay video pre-buffer until after GPU layers settle
           warmTimer = setTimeout(warmUpBarVideos, 180);
-        }, 1160);
+        }, 1060);
       });
     });
   }
