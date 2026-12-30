@@ -75,7 +75,7 @@ img, video { display: block; }
 .mosaic-stage.is-dispersing { pointer-events: none; }
 .mosaic-stage.is-done { display: none; }
 
-/* Pure opacity fade on dedicated GPU layer (holds backdrop cleanly while puzzle locks to next-screen frame) */
+/* Pure opacity fade on dedicated GPU layer (clears sunlit surround while opaque puzzle locks over .s1-grid) */
 .mosaic-backdrop {
   position: absolute;
   inset: 0;
@@ -83,14 +83,14 @@ img, video { display: block; }
   background: linear-gradient(160deg, #F7F6F2 0%, #EEECE6 100%);
   opacity: 1;
   will-change: opacity;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 340ms;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 180ms;
 }
 .mosaic-stage.is-dispersing .mosaic-backdrop { opacity: 0; }
 
 .mosaic-rect {
   position: relative;
   z-index: 1;
-  width: min(92vw, 1180px);
+  width: min(calc(100vw - 24px), 1180px);
   height: min(76dvh, 640px);
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -99,54 +99,71 @@ img, video { display: block; }
   overflow: hidden;
   border-radius: 8px;
   transform: translate3d(0, 0, 0) scale(1, 1);
+  clip-path: inset(0% 0% 0% 0%);
   opacity: 1;
-  will-change: transform, opacity;
+  will-change: transform, clip-path;
   backface-visibility: hidden;
   contain: layout style paint;
 }
-/* Sleek sunlit sheen sweep across the joined puzzle as it forms the next screen */
+/* Delicate sunlit leading-edge glow riding the single wipe frontier */
 .mosaic-rect::after {
   content: "";
   position: absolute;
-  inset: -10% -30%;
+  inset: 0;
   z-index: 10;
   pointer-events: none;
   background: linear-gradient(
-    104deg,
-    rgba(247, 246, 242, 0) 0%,
-    rgba(255, 255, 255, 0.42) 38%,
-    rgba(247, 246, 242, 0.88) 50%,
-    rgba(255, 255, 255, 0.42) 62%,
-    rgba(247, 246, 242, 0) 100%
+    90deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(247, 246, 242, 0.32) 10%,
+    rgba(247, 246, 242, 0) 26%
   );
-  transform: translate3d(-115%, 0, 0);
+  transform: translate3d(-100%, 0, 0);
   opacity: 0;
   will-change: transform, opacity;
 }
+/* Step 1 (0-580ms): Opaque puzzle shrinks & snaps flush to EXACT live Portada size
+   Step 2 (560-1120ms): ONE single left-to-right optical wipe reveals the 100% static Portada underneath */
 .mosaic-stage.is-dispersing .mosaic-rect {
   transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--msx, 1), var(--msy, 1));
   border-radius: calc(16px / var(--msx, 1)) / calc(16px / var(--msy, 1));
-  opacity: 0;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 460ms;
+  clip-path: inset(0% 0% 0% 100%);
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              clip-path 0.56s cubic-bezier(0.22, 1, 0.36, 1) 560ms;
 }
 .mosaic-stage.is-dispersing .mosaic-rect::after {
-  animation: mosaicScreenSweep 0.56s cubic-bezier(0.25, 0.1, 0.25, 1) 360ms forwards;
+  animation: mosaicWipeEdgeX 0.56s cubic-bezier(0.22, 1, 0.36, 1) 560ms forwards;
 }
-@keyframes mosaicScreenSweep {
+@keyframes mosaicWipeEdgeX {
   0% {
-    transform: translate3d(-115%, 0, 0);
+    transform: translate3d(-8%, 0, 0);
     opacity: 0;
   }
-  18% {
+  12% {
     opacity: 1;
   }
-  85% {
-    opacity: 0.92;
+  88% {
+    opacity: 0.9;
   }
   100% {
-    transform: translate3d(115%, 0, 0);
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+@keyframes mosaicWipeEdgeY {
+  0% {
+    transform: translate3d(0, -8%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
     opacity: 0;
   }
 }
@@ -190,24 +207,24 @@ img, video { display: block; }
 .m-p12 { grid-column: 6 / 7; grid-row: 2 / 4; }
 .m-p13 { grid-column: 6 / 7; grid-row: 4 / 5; }
 
-/* Flush Jigsaw Snap: puzzle pieces keep their grid cells and close gaps cleanly (ZERO piling!) */
+/* Flush Jigsaw Snap: puzzle pieces stay in their cells and close all gaps cleanly */
 .mosaic-stage.is-dispersing .m-tile {
   transform: translate3d(0, 0, 0) scale(1.075);
   border-radius: 0;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* Inverse media scale guarantees 100% undistorted photos while the frame shrinks to Portada size */
 .mosaic-stage.is-dispersing .m-tile img,
 .mosaic-stage.is-dispersing .m-tile video {
   transform: scale(var(--inv-sx, 1), var(--inv-sy, 1));
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mosaic-footer {
   position: relative;
   z-index: 1;
-  width: min(92vw, 1180px);
+  width: min(calc(100vw - 24px), 1180px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -216,7 +233,7 @@ img, video { display: block; }
   text-align: center;
   color: var(--ink);
   will-change: opacity;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.20s ease;
 }
 .mosaic-stage.is-dispersing .mosaic-footer { opacity: 0; }
 .mosaic-name {
@@ -272,7 +289,7 @@ img, video { display: block; }
 }
 
 /* =========================================================================
-   SINGLE-VIEWPORT FOLIO SHELL (Leaves clean floating space for Fluid Dock)
+   SINGLE-VIEWPORT FOLIO SHELL (Already 100% Static Underneath — ZERO Clash!)
    ========================================================================= */
 .folio {
   position: relative;
@@ -281,11 +298,8 @@ img, video { display: block; }
   height: 100dvh;
   display: grid;
   grid-template-rows: 60px 1fr 84px;
-  opacity: 0;
-  will-change: opacity;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
 }
-body:not(.intro-active) .folio { opacity: 1; }
 
 /* Airy Floating Top Bar */
 .folio-top {
@@ -407,7 +421,7 @@ body:not(.intro-active) .folio { opacity: 1; }
   will-change: transform, opacity;
 }
 body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
-  animation: btnLightSweep 2.65s cubic-bezier(0.25, 0.1, 0.25, 1) 1.05s infinite;
+  animation: btnLightSweep 2.65s cubic-bezier(0.25, 0.1, 0.25, 1) 0.65s infinite;
 }
 @keyframes btnLightSweep {
   0% {
@@ -539,16 +553,13 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 .page-sub { font-size: 13.5px; color: var(--muted); }
 
 /* =========================================================================
-   SPREAD 1 — PORTADA (1:1 Frame Match — Formed Directly by the Locked Puzzle)
+   SPREAD 1 — PORTADA (100% Static Underneath — Zero Competing Animation!)
    ========================================================================= */
 .s1-grid {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
   gap: clamp(28px, 4.8vw, 60px);
   align-items: center;
-  opacity: 1;
-  will-change: opacity;
-  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .s1-loc {
   display: inline-flex;
@@ -592,27 +603,12 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   overflow: hidden;
-  transform: translateZ(0);
 }
 .s1-photo-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
-  transform: scale(1);
-  will-change: transform;
-  backface-visibility: hidden;
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Keep exact 1:1 unshifted layout bounds during intro so mosaic locks pixel-for-pixel onto .s1-grid */
-body.intro-active .s1-grid {
-  opacity: 0;
-  transition: none;
-}
-body.intro-active .s1-photo-frame img {
-  transform: scale(1.035);
-  transition: none;
 }
 
 /* =========================================================================
@@ -1167,11 +1163,27 @@ body.is-cover .fluid-dock {
    ========================================================================= */
 @media (max-width: 860px) {
   .mosaic-rect {
-    width: 92vw;
+    width: calc(100vw - 24px);
     height: 70dvh;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(5, 1fr);
     gap: 5px;
+  }
+  .mosaic-rect::after {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(247, 246, 242, 0.32) 10%,
+      rgba(247, 246, 242, 0) 26%
+    );
+    transform: translate3d(0, -100%, 0);
+  }
+  .mosaic-stage.is-dispersing .mosaic-rect {
+    border-radius: calc(14px / var(--msx, 1)) / calc(14px / var(--msy, 1));
+    clip-path: inset(100% 0% 0% 0%);
+  }
+  .mosaic-stage.is-dispersing .mosaic-rect::after {
+    animation: mosaicWipeEdgeY 0.56s cubic-bezier(0.22, 1, 0.36, 1) 560ms forwards;
   }
   .m-p1  { grid-column: 1 / 2; grid-row: 1 / 3; }
   .m-p2  { grid-column: 1 / 2; grid-row: 3 / 5; }
@@ -1188,7 +1200,7 @@ body.is-cover .fluid-dock {
   .m-p13 { grid-column: 4 / 5; grid-row: 5 / 6; }
   .m-p7, .m-p10, .m-p11 { display: none; }
 
-  .mosaic-footer { width: 92vw; gap: 9px; }
+  .mosaic-footer { width: calc(100vw - 24px); gap: 9px; }
   .mosaic-name { font-size: 18px; }
   .mosaic-progress-track { width: min(190px, 56vw); }
 

@@ -185,7 +185,7 @@
 
   function computeMosaicTargetFrame() {
     if (!s1GridEl || !mosaicRect) return;
-    // Measure natural un-transformed mosaicRect vs exact Portada .s1-grid bounds
+    // Measure natural un-transformed mosaicRect vs exact final rendered Portada .s1-grid bounds
     const src = mosaicRect.getBoundingClientRect();
     const dst = s1GridEl.getBoundingClientRect();
     if (!src.width || !src.height || !dst.width || !dst.height) return;
@@ -195,7 +195,7 @@
     const sx = dst.width / src.width;
     const sy = dst.height / src.height;
     const maxS = Math.max(sx, sy);
-    // Inverse inner media scale keeps every tile photo/video 100% undistorted while frame shrinks!
+    // Inverse inner media scale keeps every tile photo/video 100% undistorted while frame shrinks
     const invSx = (maxS / sx).toFixed(4);
     const invSy = (maxS / sy).toFixed(4);
 
@@ -244,7 +244,7 @@
     clearTimeout(welcomeRevealTimer);
     introRunning = true;
 
-    // Reset to spread 0 BEFORE morph so ZERO layout/DOM writes happen mid-animation
+    // Reset to spread 0 BEFORE morph so Portada is already static and rendered 1:1 underneath
     goToSpread(0, true);
     document.body.classList.add("intro-active");
     mosaicStage.classList.remove("is-done", "is-dispersing");
@@ -257,7 +257,6 @@
 
     runWelcomeReveal();
 
-    // Pre-compute exact mosaic -> Portada frame geometry 3.5s BEFORE morph starts!
     requestAnimationFrame(() => {
       computeMosaicTargetFrame();
       syncDockIndicator(true);
@@ -291,25 +290,23 @@
     clearTimeout(introTimer);
     clearTimeout(welcomeRevealTimer);
 
-    // Freeze decoded video frames 2 frames BEFORE morphing so GPU uploads zero video textures mid-glide!
+    // Pause intro videos AND re-measure live final Portada size (post-fonts & post-images!) before locking
     mosaicStage.querySelectorAll("video").forEach(v => v.pause());
+    computeMosaicTargetFrame();
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (!introRunning) return;
         mosaicStage.classList.add("is-dispersing");
 
-        // Reveal live Portada directly inside the locked mosaic frame right as pieces snap flush
-        revealTimer = setTimeout(() => {
-          document.body.classList.remove("intro-active");
-        }, 440);
-
+        // Remove intro overlay right after lock (0-580ms) + single clean curtain wipe (560-1120ms) finishes
         cleanupTimer = setTimeout(() => {
+          document.body.classList.remove("intro-active");
           mosaicStage.classList.add("is-done");
           introRunning = false;
           // Delay video pre-buffer until after GPU layers settle
           warmTimer = setTimeout(warmUpBarVideos, 180);
-        }, 1060);
+        }, 1150);
       });
     });
   }
@@ -732,6 +729,9 @@
     document.fonts.ready.then(() => {
       syncDockIndicator(true);
       syncS5Slider(true);
+      if (introRunning && !mosaicStage.classList.contains("is-dispersing")) {
+        computeMosaicTargetFrame();
+      }
     });
   }
   startIntro();
