@@ -315,6 +315,53 @@ body:not(.intro-active) .folio { opacity: 1; }
   box-shadow: 0 8px 20px -6px rgba(28, 78, 85, 0.40);
 }
 
+/* Periodic fast specular light-sweep every ~2s on Explorar portfolio CTA */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: 0;
+  width: 52%;
+  height: 170%;
+  pointer-events: none;
+  background: linear-gradient(
+    102deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.06) 28%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.06) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-145%, 0, 0) skewX(-22deg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
+  animation: btnLightSweep 2.65s cubic-bezier(0.25, 0.1, 0.25, 1) 1.25s infinite;
+}
+@keyframes btnLightSweep {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  23% {
+    transform: translate3d(265%, 0, 0) skewX(-22deg);
+    opacity: 1;
+  }
+  26%, 100% {
+    transform: translate3d(265%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
 .craft-btn-secondary {
   background: var(--surface);
   color: var(--ink);
@@ -427,7 +474,7 @@ body:not(.intro-active) .folio { opacity: 1; }
 .page-sub { font-size: 13.5px; color: var(--muted); }
 
 /* =========================================================================
-   SPREAD 1 — PORTADA (Clean: Location, Full Name, Profession, Full Photo)
+   SPREAD 1 — PORTADA (Clean Identity + Editorial Post-Intro Stage Entrance)
    ========================================================================= */
 .s1-grid {
   display: grid;
@@ -459,6 +506,9 @@ body:not(.intro-active) .folio { opacity: 1; }
   font-weight: 400;
   margin-bottom: 32px;
 }
+.s1-cta-wrap {
+  display: inline-flex;
+}
 
 .s1-visual {
   width: 100%;
@@ -466,16 +516,76 @@ body:not(.intro-active) .folio { opacity: 1; }
   align-items: center;
   justify-content: center;
 }
-.s1-visual img {
+.s1-photo-frame {
   width: 100%;
   aspect-ratio: 960 / 623;
-  height: auto;
   max-height: min(56dvh, 460px);
-  object-fit: cover;
-  object-position: center 30%;
   border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transform: translateZ(0);
+}
+.s1-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scale(1.06);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.24s ease;
+}
+
+/* Resting pre-entrance state while intro is active or spread 0 is inactive */
+.s1-loc,
+.s1-title,
+.s1-role,
+.s1-cta-wrap,
+.s1-visual {
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.24s ease, opacity 0.18s ease;
+}
+.s1-loc      { transform: translate3d(0, 14px, 0); }
+.s1-title    { transform: translate3d(0, 26px, 0); }
+.s1-role     { transform: translate3d(0, 18px, 0); }
+.s1-cta-wrap { transform: translate3d(0, 16px, 0) scale(0.97); }
+.s1-visual   { transform: translate3d(26px, 8px, 0) scale(0.96); }
+
+/* Choreographed GPU stage entrance once intro disperses and Portada is active */
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-loc,
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-title,
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-role,
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-cta-wrap,
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-visual {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-visual {
+  transition: transform 0.96s cubic-bezier(0.16, 1, 0.3, 1) 120ms,
+              opacity 0.76s cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-photo-frame img {
+  transform: scale(1);
+  transition: transform 1.18s cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-loc {
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms,
+              opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-title {
+  transition: transform 0.86s cubic-bezier(0.16, 1, 0.3, 1) 280ms,
+              opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1) 280ms;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-role {
+  transition: transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 390ms,
+              opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 390ms;
+}
+body:not(.intro-active) .spread[data-index="0"].is-active .s1-cta-wrap {
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 500ms,
+              opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 500ms;
 }
 
 /* =========================================================================
@@ -730,6 +840,58 @@ body:not(.intro-active) .folio { opacity: 1; }
 .cred-meta { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .cred-ref { font-size: 12px; color: var(--subtle); margin-top: 8px; }
 .cred-val { font-size: 14.5px; color: var(--ink); line-height: 1.55; }
+
+/* Spoken languages: compact circular country flags + tiny country codes underneath */
+.lang-flags {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.lang-flag-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: default;
+  transition: transform 0.18s var(--ease);
+}
+.lang-flag-item:hover {
+  transform: translateY(-1.5px);
+}
+.lang-flag-circle {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(20, 22, 21, 0.12);
+  flex-shrink: 0;
+}
+.lang-flag-circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(20, 22, 21, 0.15);
+  pointer-events: none;
+}
+.lang-flag-circle svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lang-flag-code {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  line-height: 1;
+}
 
 /* =========================================================================
    SPREAD 6 — CONTACTO
@@ -1026,16 +1188,11 @@ body.is-cover .fluid-dock {
     display: inline;
   }
 
-  /* Spread 1 Mobile — Full Uncropped Photo + Clean Identity */
+  /* Spread 1 Mobile — Full Uncropped Photo + Clean Identity + Vertical Entrance */
   .s1-grid { grid-template-columns: 1fr; gap: 20px; }
-  .s1-visual { order: -1; }
-  .s1-visual img {
-    width: 100%;
-    aspect-ratio: 960 / 623;
-    height: auto;
+  .s1-visual { order: -1; transform: translate3d(0, -18px, 0) scale(0.96); }
+  .s1-photo-frame {
     max-height: 38dvh;
-    object-fit: cover;
-    object-position: center 30%;
     border-radius: 14px;
   }
   .s1-copy {
@@ -1046,6 +1203,7 @@ body.is-cover .fluid-dock {
   .s1-loc { font-size: 12.5px; margin-bottom: 8px; }
   .s1-title { font-size: 42px; margin-bottom: 6px; }
   .s1-role { font-size: 15px; margin-bottom: 22px; }
+  .s1-cta-wrap { width: 100%; }
 
   /* Spread 2 Mobile — Clean 3:4 Frame & Subtle Edge Chevrons */
   .s2-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
@@ -1278,12 +1436,21 @@ body.is-cover .fluid-dock {
     white-space: nowrap;
     justify-content: center;
   }
+  .lang-flags { gap: 13px; }
+  .lang-flag-circle { width: 24px; height: 24px; }
+  .lang-flag-code { font-size: 9.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mosaic-stage { display: none !important; }
   .folio { opacity: 1 !important; transform: none !important; }
   .spread { transition: opacity 0.2s ease !important; transform: none !important; }
+  .s1-loc, .s1-title, .s1-role, .s1-cta-wrap, .s1-visual, .s1-photo-frame img {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .btn-shimmer::after { animation: none !important; display: none !important; }
   .s4-card { opacity: 1 !important; transform: none !important; transition: none !important; }
   .w-word { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

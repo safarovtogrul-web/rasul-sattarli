@@ -24,7 +24,7 @@
       certTitle: "Coctelería para Eventos",
       certMeta: "Turisme Comunitat Valenciana · CdT Gandia · 25 h · Dic 2026",
       langHead: "Idiomas",
-      langVal: "Español · Turco · Azerí · Inglés · Ruso",
+      langNames: { es: "Español", tr: "Turco", az: "Azerí", uk: "Inglés", ru: "Ruso" },
       eduHead: "Formación",
       s6Title: "Contacto",
       s6Note: "Disponible para entrevistas y pruebas de barra en Gandia y Valencia.",
@@ -78,7 +78,7 @@
       certTitle: "Event Mixology",
       certMeta: "Turisme Comunitat Valenciana · CdT Gandia · 25 h · Dec 2026",
       langHead: "Languages",
-      langVal: "Spanish · Turkish · Azerbaijani · English · Russian",
+      langNames: { es: "Spanish", tr: "Turkish", az: "Azerbaijani", uk: "English", ru: "Russian" },
       eduHead: "Training",
       s6Title: "Contact",
       s6Note: "Available for interviews and trial shifts in Gandia and Valencia.",
@@ -687,6 +687,16 @@
       }
     });
     if (!introRunning) renderWelcomeWords();
+    if (t.langNames) {
+      document.querySelectorAll(".lang-flag-item[data-flag]").forEach(item => {
+        const code = item.getAttribute("data-flag");
+        const name = t.langNames[code];
+        if (name) {
+          item.setAttribute("title", name);
+          item.setAttribute("aria-label", `${name} (${code.toUpperCase()})`);
+        }
+      });
+    }
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();
