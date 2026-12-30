@@ -588,7 +588,7 @@ body:not(.intro-active) .folio { opacity: 1; }
 }
 
 /* =========================================================================
-   SPREAD 4 — CAFÉ DE ESPECIALIDAD (Uncropped 4:5 Framing)
+   SPREAD 4 — CAFÉ DE ESPECIALIDAD (Uncropped 4:5 + GPU Glide-In Choreography)
    ========================================================================= */
 .s4-row {
   display: grid;
@@ -596,7 +596,30 @@ body:not(.intro-active) .folio { opacity: 1; }
   gap: 22px;
   align-items: start;
 }
-.s4-card { display: flex; flex-direction: column; align-items: center; cursor: zoom-in; }
+.s4-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: zoom-in;
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.26s ease, opacity 0.20s ease;
+}
+.s4-card:nth-child(1) { transform: translate3d(-46px, 0, 0) scale(0.96); }
+.s4-card:nth-child(2) { transform: translate3d(0, 32px, 0) scale(0.96); }
+.s4-card:nth-child(3) { transform: translate3d(46px, 0, 0) scale(0.96); }
+
+.spread.is-active .s4-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spread.is-active .s4-card:nth-child(1) { transition-delay: 110ms; }
+.spread.is-active .s4-card:nth-child(2) { transition-delay: 210ms; }
+.spread.is-active .s4-card:nth-child(3) { transition-delay: 300ms; }
+
 .s4-card img {
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -1045,13 +1068,23 @@ body.is-cover .fluid-dock {
     z-index: 3;
   }
 
-  /* Spread 4 Mobile — Uncropped 4:5 Portrait Cards (Zero Clipped Cups/Coasters) */
+  /* Spread 4 Mobile — Uncropped 4:5 Portrait Cards + Top/Left/Right Glide-In */
   .s4-row {
     grid-template-columns: 1fr 1fr;
     gap: 12px 10px;
     justify-items: center;
   }
   .s4-card { width: 100%; }
+  .s4-card:nth-child(1) { transform: translate3d(0, -28px, 0) scale(0.96); }
+  .s4-card:nth-child(2) { transform: translate3d(-42px, 0, 0) scale(0.96); }
+  .s4-card:nth-child(3) { transform: translate3d(42px, 0, 0) scale(0.96); }
+  .spread.is-active .s4-card {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .spread.is-active .s4-card:nth-child(1) { transition-delay: 100ms; }
+  .spread.is-active .s4-card:nth-child(2) { transition-delay: 200ms; }
+  .spread.is-active .s4-card:nth-child(3) { transition-delay: 270ms; }
   .s4-card:first-child { grid-column: 1 / -1; }
   .s4-card:first-child img {
     width: auto;
@@ -1135,4 +1168,5 @@ body.is-cover .fluid-dock {
   .mosaic-stage { display: none !important; }
   .folio { opacity: 1 !important; transform: none !important; }
   .spread { transition: opacity 0.2s ease !important; transform: none !important; }
+  .s4-card { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
