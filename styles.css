@@ -612,13 +612,62 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 }
 
 /* =========================================================================
-   SPREAD 2 — COCTELERÍA
+   SPREAD 2 — COCTELERÍA (Desktop: Centered Cinema Spotlight | Mobile: Featured + Marquee)
    ========================================================================= */
+.s2-spotlight-shell {
+  position: relative;
+  width: 100%;
+  height: min(58dvh, 500px);
+}
+.s2-spotlight {
+  --spot-w: clamp(275px, 38dvh, 345px);
+  --spot-d1: clamp(235px, 23.5vw, 305px);
+  --spot-d2: clamp(335px, 33vw, 424px);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.s2-spot-progress {
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  width: 100%;
+}
+.s2-spot-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: #FFFFFF;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.s2-spot-fill.is-running {
+  animation: cocktailProgress 4.8s linear forwards;
+}
+.s2-spotlight.is-paused .s2-spot-fill.is-running {
+  animation-play-state: paused;
+}
+.s2-spotlight.is-living .spot-card[data-pos="0"]:not(.is-contain) img {
+  animation: cocktailBreath 5.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+.s2-spotlight.is-paused .spot-card[data-pos="0"] img {
+  animation-play-state: paused;
+}
+@keyframes cocktailBreath {
+  from { transform: scale(1.045); }
+  to   { transform: scale(1); }
+}
+@keyframes cocktailProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Mobile Coctelería layout (hidden on desktop, active <= 860px) */
 .s2-grid {
-  display: grid;
-  grid-template-columns: 0.88fr 1.12fr;
-  gap: clamp(22px, 3.8vw, 48px);
-  align-items: center;
+  display: none;
 }
 .s2-grid > * { min-width: 0; max-width: 100%; }
 .s2-stage {
@@ -627,7 +676,6 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   align-items: center;
   width: 100%;
 }
-
 .s2-featured-wrap {
   position: relative;
   width: min(100%, 355px);
@@ -647,60 +695,11 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  will-change: transform, opacity;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.22s ease;
 }
-.s2-featured-wrap.is-contain img {
-  object-fit: contain;
-}
-.s2-featured-wrap.is-swapping img { opacity: 0.12; }
+.s2-featured-wrap.is-contain img { object-fit: contain; }
+.s2-featured-wrap.is-swapping img { opacity: 0.14; }
 
-/* Subtle desktop Ken Burns living drift + calm hairline rhythm */
-.s2-progress-track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2.5px;
-  background: rgba(255, 255, 255, 0.20);
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.s2-progress-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.90);
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-@media (min-width: 861px) {
-  .spread.is-active .s2-progress-track { opacity: 1; }
-  .s2-featured-wrap.is-living:not(.is-contain) img {
-    animation: cocktailBreath 5.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
-  }
-  .s2-featured-wrap.is-paused img {
-    animation-play-state: paused;
-  }
-  .s2-progress-fill.is-running {
-    animation: cocktailProgress 4.8s linear forwards;
-  }
-  .s2-featured-wrap.is-paused .s2-progress-fill.is-running {
-    animation-play-state: paused;
-  }
-}
-@keyframes cocktailBreath {
-  from { transform: scale(1.045); }
-  to   { transform: scale(1); }
-}
-@keyframes cocktailProgress {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
-
-/* Compact shadowed photo-turning chevrons on vertical center edges */
 .photo-nav {
   position: absolute;
   top: 50%;
@@ -735,9 +734,7 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   font-weight: 500;
   color: var(--ink);
   text-align: center;
-  transition: opacity 0.2s ease, transform 0.24s var(--ease);
 }
-
 .s2-thumbs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -751,151 +748,24 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   background: #EAE8E2;
   opacity: 0.62;
   border: 2px solid transparent;
-  transition: opacity 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease), box-shadow 0.22s ease;
+  transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 }
-.s2-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.42s var(--ease);
-}
+.s2-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .s2-thumb.is-clone { display: none; }
-.s2-thumb:hover { opacity: 0.96; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-.s2-thumb:hover img { transform: scale(1.055); }
 .s2-thumb.is-selected {
   opacity: 1;
   border-color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
-.s2-thumb.is-selected img {
-  transform: scale(1.03);
-}
 
 /* =========================================================================
-   SPREAD 3 — EN BARRA (Puzzle Grid <-> Desktop Cinema Stage / Mobile Reels)
+   SPREAD 3 — EN BARRA & SHARED CENTERED CINEMATIC SPOTLIGHT ENGINE
    ========================================================================= */
 .s3-stage-shell {
   position: relative;
   width: 100%;
   height: min(58dvh, 500px);
 }
-.s3-puzzle {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  gap: 9px;
-  width: 100%;
-  height: 100%;
-  opacity: 1;
-  transform: scale(1);
-  will-change: transform, opacity;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.40s var(--ease),
-              visibility 0.40s;
-}
-.s3-stage-shell.is-theater .s3-puzzle {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.96);
-}
-.reel-tile {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  background: #141615;
-  cursor: pointer;
-  text-align: left;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  contain: paint;
-  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
-}
-.reel-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-.reel-tile:active {
-  transform: scale(0.985);
-}
-.reel-tile::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 50%;
-  background: linear-gradient(to top, rgba(14, 16, 15, 0.72) 0%, rgba(14, 16, 15, 0.18) 60%, transparent 100%);
-  pointer-events: none;
-  z-index: 1;
-}
-.reel-tile video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-/* Desktop staggered interlocking puzzle spans (6 cols x 6 rows = 36/36 full) */
-.rt-0 { grid-column: 1 / 3; grid-row: 1 / 5; }
-.rt-1 { grid-column: 3 / 5; grid-row: 1 / 4; }
-.rt-2 { grid-column: 5 / 7; grid-row: 1 / 5; }
-.rt-3 { grid-column: 1 / 3; grid-row: 5 / 7; }
-.rt-4 { grid-column: 3 / 5; grid-row: 4 / 7; }
-.rt-5 { grid-column: 5 / 7; grid-row: 5 / 7; }
-
-/* Tailored focal framing for every video tile */
-.rt-0 video { object-position: center 30%; }
-.rt-1 video { object-position: center 56%; }
-.rt-2 video { object-position: center 68%; }
-.rt-3 video { object-position: center 65%; }
-.rt-4 video { object-position: center 50%; }
-.rt-5 video { object-position: center 68%; }
-
-.rt-title {
-  position: absolute;
-  left: 12px;
-  right: 40px;
-  bottom: 10px;
-  font-size: 16.5px;
-  font-weight: 500;
-  line-height: 1.15;
-  color: #FFFFFF;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-  z-index: 2;
-  pointer-events: none;
-}
-.rt-ico {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.90);
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  z-index: 2;
-  pointer-events: none;
-  transition: transform 0.18s var(--ease), background-color 0.18s ease;
-}
-.reel-tile:hover .rt-ico {
-  background: #FFFFFF;
-  transform: scale(1.08);
-}
-
-/* Desktop-Native Centered Cinematic Spotlight Carousel */
 .s3-theater {
   --spot-w: clamp(238px, 32dvh, 284px);
   --spot-d1: clamp(210px, 21vw, 276px);
@@ -904,26 +774,13 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.96);
-  will-change: transform, opacity;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.44s var(--ease),
-              visibility 0.44s;
-}
-.s3-stage-shell.is-theater .s3-theater {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: scale(1);
 }
 
 .spot-stage {
   position: relative;
   width: 100%;
   height: 100%;
+  touch-action: pan-y;
 }
 
 .spot-card {
@@ -943,19 +800,29 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   will-change: transform, opacity;
   backface-visibility: hidden;
   contain: paint;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.50s var(--ease),
               box-shadow 0.56s var(--ease);
 }
 
-.spot-card video {
+.spot-card video,
+.spot-card img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
   transition: filter 0.56s var(--ease);
+}
+.spot-card.is-contain {
+  background: #181A19;
+}
+.spot-card.is-contain img {
+  object-fit: contain;
 }
 
 /* Cinematic Background Shadowing Veil (0% on centered hero, deep cinema shadow on flanks) */
@@ -991,9 +858,10 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
               0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .spot-card[data-pos="0"]::before { opacity: 0; }
-.spot-card[data-pos="0"] video { filter: brightness(1) saturate(1); }
+.spot-card[data-pos="0"] video,
+.spot-card[data-pos="0"] img { filter: brightness(1) saturate(1); }
 
-/* Immediate Left & Right Flanking Videos — Cinematically Shadowed in Background */
+/* Immediate Left & Right Flanking Cards — Cinematically Shadowed in Background */
 .spot-card[data-pos="-1"] {
   transform: translate3d(calc(-50% - var(--spot-d1)), -50%, 0) scale(0.82);
   z-index: 3;
@@ -1012,7 +880,9 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   background: linear-gradient(180deg, rgba(10, 12, 11, 0.42) 0%, rgba(10, 12, 11, 0.68) 100%);
 }
 .spot-card[data-pos="-1"] video,
-.spot-card[data-pos="1"] video {
+.spot-card[data-pos="1"] video,
+.spot-card[data-pos="-1"] img,
+.spot-card[data-pos="1"] img {
   filter: brightness(0.68) saturate(0.66);
 }
 .spot-card[data-pos="-1"]:hover::before,
@@ -1020,11 +890,13 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   opacity: 0.48;
 }
 .spot-card[data-pos="-1"]:hover video,
-.spot-card[data-pos="1"]:hover video {
+.spot-card[data-pos="1"]:hover video,
+.spot-card[data-pos="-1"]:hover img,
+.spot-card[data-pos="1"]:hover img {
   filter: brightness(0.88) saturate(0.86);
 }
 
-/* Outer Left & Right Flanking Videos — Deeper Background Shadow */
+/* Outer Left & Right Flanking Cards — Deeper Background Shadow */
 .spot-card[data-pos="-2"] {
   transform: translate3d(calc(-50% - var(--spot-d2)), -50%, 0) scale(0.66);
   z-index: 1;
@@ -1043,7 +915,9 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   background: linear-gradient(180deg, rgba(10, 12, 11, 0.58) 0%, rgba(10, 12, 11, 0.82) 100%);
 }
 .spot-card[data-pos="-2"] video,
-.spot-card[data-pos="2"] video {
+.spot-card[data-pos="2"] video,
+.spot-card[data-pos="-2"] img,
+.spot-card[data-pos="2"] img {
   filter: brightness(0.52) saturate(0.48);
 }
 .spot-card[data-pos="-2"]:hover,
@@ -1051,12 +925,14 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   opacity: 0.88;
 }
 .spot-card[data-pos="-2"]:hover video,
-.spot-card[data-pos="2"]:hover video {
+.spot-card[data-pos="2"]:hover video,
+.spot-card[data-pos="-2"]:hover img,
+.spot-card[data-pos="2"]:hover img {
   filter: brightness(0.74) saturate(0.70);
 }
 
 /* Backstage circular wrap slot (invisible strictly behind stage) */
-.spot-card[data-pos="3"] {
+.spot-card[data-pos="hidden"] {
   transform: translate3d(-50%, -50%, 0) scale(0.54);
   z-index: 0;
   opacity: 0;
@@ -1101,11 +977,11 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 }
 .spot-card[data-pos="-2"] .spot-meta,
 .spot-card[data-pos="2"] .spot-meta,
-.spot-card[data-pos="3"] .spot-meta {
+.spot-card[data-pos="hidden"] .spot-meta {
   opacity: 0;
 }
 
-/* Anchored Center Chrome (6-Segment Live Auto-Advance Bar + Close X Button) */
+/* Anchored Center Chrome (Live Progress Bar + Top-Right Magnifying Glass Zoom Button) */
 .spot-chrome {
   position: absolute;
   left: 50%;
@@ -1150,28 +1026,19 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   background: #FFFFFF;
   transform-origin: left center;
   transform: scaleX(0);
+  will-change: transform;
 }
 .th-segs .r-seg.is-seen .r-seg-fill {
   transform: scaleX(1);
 }
-.th-segs .r-seg.is-current .r-seg-fill {
-  animation: spotProgressFill 7.5s linear forwards;
-}
-.s3-theater.is-paused .th-segs .r-seg.is-current .r-seg-fill {
-  animation-play-state: paused;
-}
-@keyframes spotProgressFill {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
 
-.spot-close {
+.spot-zoom {
   align-self: flex-end;
-  width: 31px;
-  height: 31px;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
   background: rgba(16, 18, 17, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;
@@ -1180,10 +1047,10 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   transition: background-color 0.16s ease, transform 0.14s var(--ease);
 }
-.spot-close:hover { background: rgba(16, 18, 17, 0.84); transform: scale(1.06); }
-.spot-close:active { transform: scale(0.92); }
+.spot-zoom:hover { background: rgba(16, 18, 17, 0.84); transform: scale(1.07); }
+.spot-zoom:active { transform: scale(0.92); }
 
-/* Tactile Side Navigation Arrows Flanking the Centered Hero Video */
+/* Tactile Side Navigation Arrows Flanking the Centered Hero */
 .spot-nav {
   position: absolute;
   top: 50%;
@@ -1211,214 +1078,6 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 .spot-nav:active {
   transform: translate(-50%, -50%) scale(0.93);
 }
-
-/* =========================================================================
-   VERTICAL FULL-SCREEN REELS VIEWER (FLIP Morph From/To Puzzle Tile)
-   ========================================================================= */
-.reels-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 940;
-  background: rgba(14, 16, 15, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 18px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  will-change: opacity;
-  transition: opacity 0.34s var(--ease), visibility 0.34s;
-}
-.reels-overlay.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-.reels-stage {
-  position: relative;
-  width: min(92vw, calc(86dvh * 9 / 16), 410px);
-  height: min(86dvh, calc(92vw * 16 / 9), 730px);
-  border-radius: 20px;
-  overflow: hidden;
-  background: #0F1110;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.12);
-  transform-origin: center center;
-  will-change: transform;
-  backface-visibility: hidden;
-  touch-action: none;
-}
-.reels-top-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 6;
-  padding: 12px 12px 18px;
-  background: linear-gradient(to bottom, rgba(10, 12, 11, 0.62), transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  pointer-events: none;
-}
-.reels-segs {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-  width: 100%;
-}
-.r-seg {
-  height: 2.5px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.30);
-  transition: background-color 0.25s ease;
-}
-.r-seg.is-seen { background: rgba(255, 255, 255, 0.62); }
-.r-seg.is-current { background: #FFFFFF; }
-
-.reels-close {
-  align-self: flex-end;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(20, 22, 21, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-  transition: background-color 0.16s ease, transform 0.12s ease;
-}
-.reels-close:hover { background: rgba(20, 22, 21, 0.80); }
-.reels-close:active { transform: scale(0.92); }
-
-.reels-viewport {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  touch-action: none;
-}
-.reels-track {
-  width: 100%;
-  height: 100%;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reels-track.is-dragging {
-  transition: none;
-}
-.reel-slide {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  background: #0F1110;
-  overflow: hidden;
-}
-.reel-slide video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.reels-bottom-hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
-  padding: 46px 16px 16px;
-  background: linear-gradient(to top, rgba(10, 12, 11, 0.80) 0%, rgba(10, 12, 11, 0.32) 55%, transparent 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  pointer-events: none;
-}
-.reels-swipe-hint {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(16, 18, 17, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  color: rgba(255, 255, 255, 0.96);
-  opacity: 0;
-  transform: translate3d(0, 10px, 0);
-  will-change: transform, opacity;
-  transition: opacity 0.34s var(--ease), transform 0.34s var(--ease);
-}
-.reels-swipe-hint.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-.swipe-arrows {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0;
-  animation: swipeChevronUp 1.35s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-.swipe-arrows svg:last-child {
-  margin-top: -9px;
-  opacity: 0.55;
-}
-@keyframes swipeChevronUp {
-  0%, 100% { transform: translate3d(0, 3px, 0); opacity: 0.65; }
-  50% { transform: translate3d(0, -4px, 0); opacity: 1; }
-}
-.swipe-text {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-}
-.reels-meta {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.reels-caption {
-  font-size: 22px;
-  font-weight: 500;
-  color: #FFFFFF;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-}
-.reels-count {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.78);
-  font-variant-numeric: tabular-nums;
-}
-
-.reels-desk-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.reels-nav-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
-}
-.reels-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
-.reels-nav-btn:active:not(:disabled) { transform: scale(0.92); }
-.reels-nav-btn:disabled { opacity: 0.28; cursor: default; }
 
 /* =========================================================================
    SPREAD 4 — CAFÉ DE ESPECIALIDAD (Uncropped 4:5 + GPU Glide-In Choreography)
@@ -1845,20 +1504,21 @@ body.is-cover .fluid-dock {
 .lb-cap { font-size: 21px; color: #FFFFFF; }
 .lb-x {
   position: fixed;
-  top: 18px;
+  top: max(18px, env(safe-area-inset-top));
   right: 20px;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16);
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background-color 0.16s ease, transform 0.12s ease;
 }
-.lb-x:hover { background: rgba(255, 255, 255, 0.26); }
-.lb-x:active { transform: scale(0.93); }
+.lb-x:hover { background: rgba(255, 255, 255, 0.30); }
+.lb-x:active { transform: scale(0.92); }
 
 /* =========================================================================
    RESPONSIVE MOBILE — Dynamic Expanding Icon Dock (Zero Clipping!)
@@ -1946,8 +1606,9 @@ body.is-cover .fluid-dock {
   .s1-role { font-size: 15px; margin-bottom: 22px; }
   .s1-cta-wrap { width: 100%; }
 
-  /* Spread 2 Mobile — Clean 3:4 Frame & Subtle Edge Chevrons */
-  .s2-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
+  /* Spread 2 Mobile — Keep Clean 3:4 Frame & Slow Leftward Marquee */
+  .s2-spotlight-shell { display: none !important; }
+  .s2-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
   .s2-featured-wrap {
     width: min(100%, 288px);
     aspect-ratio: 3 / 4;
@@ -1971,65 +1632,41 @@ body.is-cover .fluid-dock {
   .s2-thumbs::-webkit-scrollbar { display: none; }
   .s2-thumb { flex: 0 0 60px; height: 70px; border-radius: 8px; }
   .s2-thumb.is-clone { display: block; }
-  .s2-progress-track { display: none; }
   .s2-drink-title { font-size: 23px; }
 
-  /* Spread 3 Mobile — 6-Video Staggered Interlocking Puzzle Grid (Fits 100% On-Screen) */
+  /* Spread 3 Mobile — Unified Centered Cinematic Spotlight (1 Center Hero + Shadowed Left/Right Peeks) */
   .s3-stage-shell {
-    height: min(63dvh, 535px);
+    height: min(63dvh, 525px);
+    margin: 0 -18px;
+    width: calc(100% + 36px);
+    overflow: hidden;
   }
   .s3-theater {
-    display: none !important;
+    --spot-w: min(66vw, calc(57dvh * 9 / 16), 266px);
+    --spot-d1: 56vw;
+    --spot-d2: 96vw;
+    top: 8px;
+    bottom: 18px;
+    height: auto;
   }
-  .s3-puzzle {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(7, minmax(0, 1fr));
-    gap: 7px;
-    height: 100%;
+  .spot-card { border-radius: 16px; }
+  .spot-chrome { border-radius: 16px; }
+  .spot-card[data-pos="-2"],
+  .spot-card[data-pos="2"] {
+    opacity: 0;
+    pointer-events: none;
   }
-  .reel-tile { border-radius: 11px; }
-  /* Every seam staggered between left & right columns like an interlocking puzzle */
-  .rt-0 { grid-column: 1 / 2; grid-row: 1 / 4; }
-  .rt-1 { grid-column: 2 / 3; grid-row: 1 / 3; }
-  .rt-2 { grid-column: 1 / 2; grid-row: 4 / 6; }
-  .rt-3 { grid-column: 2 / 3; grid-row: 3 / 5; }
-  .rt-4 { grid-column: 1 / 2; grid-row: 6 / 8; }
-  .rt-5 { grid-column: 2 / 3; grid-row: 5 / 8; }
-
-  .rt-title {
-    left: 9px;
-    right: 32px;
-    bottom: 8px;
-    font-size: 14px;
+  .spot-title { font-size: 19px; }
+  .spot-card[data-pos="-1"] .spot-meta,
+  .spot-card[data-pos="1"] .spot-meta {
+    opacity: 0;
   }
-  .rt-ico {
-    width: 21px;
-    height: 21px;
-    right: 8px;
-    bottom: 8px;
-    border-radius: 6px;
+  .spot-nav {
+    width: 34px;
+    height: 34px;
   }
-
-  /* Mobile Full-Viewport Reels Experience */
-  .reels-overlay {
-    padding: 0;
-    background: #0B0D0C;
-  }
-  .reels-stage {
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .reels-top-bar {
-    padding: max(12px, env(safe-area-inset-top)) 14px 18px;
-  }
-  .reels-bottom-hud {
-    padding: 46px 16px max(22px, env(safe-area-inset-bottom));
-  }
-  .reels-desk-nav {
-    display: none;
-  }
+  .spot-nav-prev { left: calc(50% - var(--spot-w) / 2 - 14px); }
+  .spot-nav-next { left: calc(50% + var(--spot-w) / 2 + 14px); }
 
   /* Spread 4 Mobile — Uncropped 4:5 Portrait Cards + Top/Left/Right Glide-In */
   .s4-row {
@@ -2201,7 +1838,7 @@ body.is-cover .fluid-dock {
     transition: none !important;
   }
   .btn-shimmer::after { animation: none !important; display: none !important; }
-  .s2-featured-wrap img, .s2-progress-fill, .s4-img-wrap img, .th-segs .r-seg-fill { animation: none !important; }
+  .s2-spotlight img, .s2-spot-fill, .s4-img-wrap img { animation: none !important; }
   .s4-card { opacity: 1 !important; transform: none !important; transition: none !important; }
   .w-word { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

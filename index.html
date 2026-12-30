@@ -118,7 +118,7 @@
         </div>
       </article>
 
-      <!-- SPREAD 2 — COCTELERÍA -->
+      <!-- SPREAD 2 — COCTELERÍA (Desktop: Centered Cinema Spotlight | Mobile: Featured + Marquee) -->
       <article class="spread" data-index="1" aria-label="Coctelería">
         <div class="spread-box spread-centered">
           <div class="page-head">
@@ -126,6 +126,30 @@
             <p class="page-sub" data-i18n="s2Sub">Ejemplos de cócteles elaborados por mí en barra</p>
           </div>
 
+          <!-- Desktop Centered Cinematic Spotlight Carousel (12 Cocktails) -->
+          <div class="s2-spotlight-shell" id="s2SpotlightShell">
+            <div class="s2-spotlight" id="s2Spotlight">
+              <div class="spot-stage" id="s2SpotStage" aria-live="polite"></div>
+
+              <div class="spot-chrome spot-chrome-drink">
+                <div class="spot-top-bar">
+                  <div class="s2-spot-progress" aria-hidden="true"><span class="s2-spot-fill" id="s2SpotFill"></span></div>
+                  <button type="button" class="spot-zoom" id="s2ZoomBtn" aria-label="Ampliar fotografía">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="spot-nav spot-nav-prev" id="s2SpotPrev" aria-label="Cóctel anterior">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="spot-nav spot-nav-next" id="s2SpotNext" aria-label="Cóctel siguiente">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Coctelería Layout (3:4 Featured Frame + Continuous Leftward Marquee) -->
           <div class="s2-grid">
             <div class="s2-stage">
               <div class="s2-featured-wrap" id="s2FeaturedWrap">
@@ -136,7 +160,6 @@
                 <button type="button" class="photo-nav photo-nav-next" id="drinkNext" aria-label="Cóctel siguiente">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
-                <div class="s2-progress-track" aria-hidden="true"><span class="s2-progress-fill" id="s2ProgressFill"></span></div>
               </div>
               <div class="s2-caption-bar">
                 <h3 class="s2-drink-title serif" id="s2MainTitle">Espresso Martini</h3>
@@ -150,60 +173,20 @@
         </div>
       </article>
 
-      <!-- SPREAD 3 — EN BARRA (6-Video Puzzle -> Mobile Reels / Desktop Centered Cinema Spotlight) -->
+      <!-- SPREAD 3 — EN BARRA (Unified Centered Cinematic Spotlight — Desktop & Mobile) -->
       <article class="spread spread-videos" id="spreadVideos" data-index="2" aria-label="En Barra">
         <div class="spread-box spread-centered">
           <div class="page-head">
             <h2 class="page-title serif" data-i18n="s3Title">En Barra</h2>
-            <p class="page-sub" data-i18n="s3Sub">Selecciona cualquier vídeo para verlo en detalle</p>
+            <p class="page-sub" data-i18n="s3Sub">Coctelería · V60 · Espresso · Latte Art</p>
           </div>
 
           <div class="s3-stage-shell" id="s3StageShell">
-            <!-- Interlocking 6-Video Puzzle Grid (Mobile: live loops | Desktop: calm hover-preview picker) -->
-            <div class="s3-puzzle" id="s3Puzzle">
-              <button type="button" class="reel-tile rt-0" data-reel-idx="0" aria-label="Coctelería">
-                <video muted loop playsinline preload="none" poster="./assets/vid/bar-mixing-bw-poster.jpg" data-src="./assets/vid/grid-mixing.mp4"></video>
-                <span class="rt-title serif" data-i18n="r0Title">Coctelería</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-
-              <button type="button" class="reel-tile rt-1" data-reel-idx="1" aria-label="V60 Pour-Over">
-                <video muted loop playsinline preload="none" poster="./assets/vid/coffee-v60-pourover-poster.jpg" data-src="./assets/vid/grid-v60.mp4"></video>
-                <span class="rt-title serif">V60 Pour-Over</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-
-              <button type="button" class="reel-tile rt-2" data-reel-idx="2" aria-label="La Marzocco">
-                <video muted loop playsinline preload="none" poster="./assets/vid/espresso-lamarzocco-poster.jpg" data-src="./assets/vid/grid-espresso.mp4"></video>
-                <span class="rt-title serif">La Marzocco</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-
-              <button type="button" class="reel-tile rt-3" data-reel-idx="3" aria-label="Latte Art · Rosetta">
-                <video muted loop playsinline preload="none" poster="./assets/vid/latte-art-rosetta-poster.jpg" data-src="./assets/vid/grid-rosetta.mp4"></video>
-                <span class="rt-title serif">Latte Art · Rosetta</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-
-              <button type="button" class="reel-tile rt-4" data-reel-idx="4" aria-label="AeroPress">
-                <video muted loop playsinline preload="none" poster="./assets/vid/aeropress-brew-poster.jpg" data-src="./assets/vid/grid-aeropress.mp4"></video>
-                <span class="rt-title serif">AeroPress</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-
-              <button type="button" class="reel-tile rt-5" data-reel-idx="5" aria-label="Latte Art · Cisne">
-                <video muted loop playsinline preload="none" poster="./assets/vid/latte-art-swan-poster.jpg" data-src="./assets/vid/grid-swan.mp4"></video>
-                <span class="rt-title serif" data-i18n="r5Title">Latte Art · Cisne</span>
-                <span class="rt-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-              </button>
-            </div>
-
-            <!-- Desktop-Native Centered Cinematic Spotlight Carousel -->
-            <div class="s3-theater" id="s3Theater" aria-hidden="true">
+            <div class="s3-theater" id="s3Theater">
               <div class="spot-stage" id="spotStage" aria-live="polite"></div>
 
-              <!-- Anchored Center Spotlight Chrome (6-segment live progress bar + Close X) -->
-              <div class="spot-chrome" aria-hidden="false">
+              <!-- Anchored Center Spotlight Chrome (Real-Time Video Progress Bar + Magnifying Glass Zoom) -->
+              <div class="spot-chrome">
                 <div class="spot-top-bar">
                   <div class="th-segs" id="thSegs" aria-hidden="true">
                     <span class="r-seg"><i class="r-seg-fill"></i></span>
@@ -213,8 +196,8 @@
                     <span class="r-seg"><i class="r-seg-fill"></i></span>
                     <span class="r-seg"><i class="r-seg-fill"></i></span>
                   </div>
-                  <button type="button" class="spot-close" id="thCloseBtn" aria-label="Ver todos los vídeos">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  <button type="button" class="spot-zoom" id="thZoomBtn" aria-label="Ampliar vídeo">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                   </button>
                 </div>
               </div>
@@ -433,56 +416,14 @@
     </div>
   </div>
 
-  <!-- Minimal Lightbox (Specialty Coffee Images) -->
+  <!-- Expanded Full-Screen Lightbox (Zoomed Videos & Photos — Clear X to Close) -->
   <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Vista ampliada">
-    <button type="button" class="lb-x" id="lbX" aria-label="Reducir y cerrar">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    <button type="button" class="lb-x" id="lbX" aria-label="Cerrar">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
     <img id="lbImg" src="" alt="">
     <video id="lbVid" muted loop playsinline autoplay></video>
     <div class="lb-cap serif" id="lbCap"></div>
-  </div>
-
-  <!-- Interactive Vertical Reels Viewer (FLIP Morph From/To En Barra Puzzle Grid) -->
-  <div class="reels-overlay" id="reelsOverlay" role="dialog" aria-modal="true" aria-label="Reels En Barra">
-    <div class="reels-stage" id="reelsStage">
-      <div class="reels-top-bar">
-        <div class="reels-segs" id="reelsSegs" aria-hidden="true">
-          <span class="r-seg"></span><span class="r-seg"></span><span class="r-seg"></span>
-          <span class="r-seg"></span><span class="r-seg"></span><span class="r-seg"></span>
-        </div>
-        <button type="button" class="reels-close" id="reelsClose" aria-label="Volver a la galería">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="reels-viewport" id="reelsViewport">
-        <div class="reels-track" id="reelsTrack"></div>
-      </div>
-
-      <div class="reels-bottom-hud">
-        <div class="reels-swipe-hint" id="reelsSwipeHint" aria-hidden="true">
-          <span class="swipe-arrows">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-          </span>
-          <span class="swipe-text" id="reelsSwipeText">Desliza</span>
-        </div>
-        <div class="reels-meta">
-          <h3 class="reels-caption serif" id="reelsCaption">Coctelería</h3>
-          <span class="reels-count" id="reelsCount">1 / 6</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="reels-desk-nav" aria-label="Navegar Reels">
-      <button type="button" class="reels-nav-btn" id="reelPrevBtn" aria-label="Reel anterior">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-      </button>
-      <button type="button" class="reels-nav-btn" id="reelNextBtn" aria-label="Siguiente Reel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-    </div>
   </div>
 
   <script src="./app.js"></script>
