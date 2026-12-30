@@ -151,7 +151,7 @@
   let drinkAutoTimer = null;
   let drinkUserPaused = false;
   const DRINK_AUTO_MS = 4800;
-  const DESK_PUZZLE_HOLD_MS = 1850;
+  const PUZZLE_HOLD_MS = 1850;
   let hasPlayedCocktailPuzzle = false;
   let hasPlayedVideoPuzzle = false;
   let cocktailPuzzleActive = false;
@@ -160,11 +160,6 @@
   let videoPuzzleTimer = null;
   let cocktailMorphTimer = null;
   let videoMorphTimer = null;
-  let reelsOpen = false;
-  let hasAutoDemoedReels = false;
-  let reelsAutoTimer = null;
-  let reelsHintTimer = null;
-  let reelsCloseTimer = null;
 
   const mosaicStage = document.getElementById("mosaic-stage");
   const cocktailGlass = document.getElementById("cocktailGlass");
@@ -194,16 +189,6 @@
   const thPrevBtn = document.getElementById("thPrev");
   const thNextBtn = document.getElementById("thNext");
   const thZoomBtn = document.getElementById("thZoomBtn");
-  const reelsOverlay = document.getElementById("reelsOverlay");
-  const reelsStage = document.getElementById("reelsStage");
-  const reelsViewport = document.getElementById("reelsViewport");
-  const reelsTrack = document.getElementById("reelsTrack");
-  const reelsSegs = Array.from(document.querySelectorAll("#reelsSegs .r-seg"));
-  const reelsCaption = document.getElementById("reelsCaption");
-  const reelsCount = document.getElementById("reelsCount");
-  const reelsSwipeHint = document.getElementById("reelsSwipeHint");
-  const reelsSwipeText = document.getElementById("reelsSwipeText");
-  const reelsCloseBtn = document.getElementById("reelsClose");
 
   function isMobileViewport() {
     return window.innerWidth <= 860;
@@ -219,7 +204,7 @@
     return "hidden";
   }
 
-  // Compute exact interlocking puzzle rectangles (uniform scale + GPU clip-path, zero aspect distortion!)
+  // Compute exact interlocking puzzle rectangles for BOTH Desktop & Mobile (uniform scale + GPU clip-path!)
   function layoutSpotlightPuzzleTiles(stageEl, cards, mode) {
     if (!stageEl || !cards || !cards.length) return false;
     const W = stageEl.clientWidth;
@@ -228,40 +213,91 @@
     const cardH = cards[0].offsetHeight;
     if (!W || !H || !cardW || !cardH) return false;
 
+    const mobile = isMobileViewport();
+    const padX = mobile ? 18 : 0;
+    const usableW = Math.max(120, W - padX * 2);
     const rects = [];
+
     if (mode === "cocktails") {
-      // 12-piece interlocking staggered 6x2 puzzle wall
-      const cols = 6;
-      const gap = 9;
-      const colW = (W - gap * (cols - 1)) / cols;
-      const availH = H - gap;
-      for (let i = 0; i < cards.length; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const topRatio = (col % 2 === 0) ? 0.545 : 0.455;
-        const topH = availH * topRatio;
-        const botH = availH - topH;
-        const x = col * (colW + gap);
-        const y = row === 0 ? 0 : topH + gap;
-        const h = row === 0 ? topH : botH;
-        rects.push({ x, y, w: colW, h });
+      if (mobile) {
+        // 12-piece interlocking staggered 3x4 portrait puzzle wall on mobile
+        const cols = 3;
+        const rows = 4;
+        const gap = 7;
+        const colW = (usableW - gap * (cols - 1)) / cols;
+        const availH = H - gap * (rows - 1);
+        const colRatios = [
+          [0.28, 0.22, 0.27, 0.23],
+          [0.22, 0.28, 0.22, 0.28],
+          [0.27, 0.23, 0.27, 0.23]
+        ];
+        const colY = [0, 0, 0];
+        for (let i = 0; i < cards.length; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const h = availH * colRatios[col][row];
+          const x = padX + col * (colW + gap);
+          const y = colY[col];
+          colY[col] += h + gap;
+          rects.push({ x, y, w: colW, h });
+        }
+      } else {
+        // 12-piece interlocking staggered 6x2 puzzle wall on desktop
+        const cols = 6;
+        const gap = 9;
+        const colW = (usableW - gap * (cols - 1)) / cols;
+        const availH = H - gap;
+        for (let i = 0; i < cards.length; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const topRatio = (col % 2 === 0) ? 0.545 : 0.455;
+          const topH = availH * topRatio;
+          const botH = availH - topH;
+          const x = padX + col * (colW + gap);
+          const y = row === 0 ? 0 : topH + gap;
+          const h = row === 0 ? topH : botH;
+          rects.push({ x, y, w: colW, h });
+        }
       }
     } else {
-      // 6-piece interlocking staggered 3x2 puzzle wall (mirrors intro puzzle geometry)
-      const cols = 3;
-      const gap = 10;
-      const colW = (W - gap * (cols - 1)) / cols;
-      const availH = H - gap;
-      const topRatios = [0.64, 0.48, 0.64];
-      for (let i = 0; i < cards.length; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const topH = availH * topRatios[col];
-        const botH = availH - topH;
-        const x = col * (colW + gap);
-        const y = row === 0 ? 0 : topH + gap;
-        const h = row === 0 ? topH : botH;
-        rects.push({ x, y, w: colW, h });
+      if (mobile) {
+        // 6-piece interlocking staggered 2x3 portrait puzzle wall on mobile
+        const cols = 2;
+        const rows = 3;
+        const gap = 8;
+        const colW = (usableW - gap * (cols - 1)) / cols;
+        const availH = H - gap * (rows - 1);
+        const colRatios = [
+          [0.39, 0.29, 0.32],
+          [0.29, 0.32, 0.39]
+        ];
+        const colY = [0, 0];
+        for (let i = 0; i < cards.length; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const h = availH * colRatios[col][row];
+          const x = padX + col * (colW + gap);
+          const y = colY[col];
+          colY[col] += h + gap;
+          rects.push({ x, y, w: colW, h });
+        }
+      } else {
+        // 6-piece interlocking staggered 3x2 puzzle wall on desktop
+        const cols = 3;
+        const gap = 10;
+        const colW = (usableW - gap * (cols - 1)) / cols;
+        const availH = H - gap;
+        const topRatios = [0.64, 0.48, 0.64];
+        for (let i = 0; i < cards.length; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const topH = availH * topRatios[col];
+          const botH = availH - topH;
+          const x = padX + col * (colW + gap);
+          const y = row === 0 ? 0 : topH + gap;
+          const h = row === 0 ? topH : botH;
+          rects.push({ x, y, w: colW, h });
+        }
       }
     }
 
@@ -273,7 +309,7 @@
       const s = Math.max(r.w / cardW, r.h / cardH);
       const cx = Math.max(0, (cardW - r.w / s) / 2);
       const cy = Math.max(0, (cardH - r.h / s) / 2);
-      const cr = 12 / s;
+      const cr = (mobile ? 10 : 12) / s;
       card.style.setProperty("--px", dx.toFixed(2) + "px");
       card.style.setProperty("--py", dy.toFixed(2) + "px");
       card.style.setProperty("--ps", s.toFixed(4));
@@ -320,22 +356,12 @@
   window.addEventListener("resize", () => {
     syncDockIndicator(true);
     syncS5Slider(true);
-    if (isMobileViewport()) {
-      cancelCocktailPuzzleIntro();
-      cancelVideoPuzzleIntro();
-      pauseVideoSpotlight();
-      if (currentSpread === 2 && !reelsOpen) playMobileGridVideos();
-    } else {
-      if (reelsOpen) closeReels(true);
-      pauseMobileGridVideos();
-      if (cocktailPuzzleActive) layoutSpotlightPuzzleTiles(s2SpotStage, drinkSpotCards, "cocktails");
-      if (videoPuzzleActive) layoutSpotlightPuzzleTiles(spotStage, spotCards, "videos");
-      if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open")) {
-        activateVideoSpotlight(activeReelIdx);
-      }
+    if (cocktailPuzzleActive) layoutSpotlightPuzzleTiles(s2SpotStage, drinkSpotCards, "cocktails");
+    if (videoPuzzleActive) layoutSpotlightPuzzleTiles(spotStage, spotCards, "videos");
+    if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open")) {
+      activateVideoSpotlight(activeReelIdx);
     }
-    updateCocktailMarqueeState();
-    syncDesktopCocktailShowcase();
+    syncCocktailShowcase();
   });
 
   /* =====================================================================
@@ -378,10 +404,8 @@
     clearTimeout(welcomeRevealTimer);
     hasPlayedCocktailPuzzle = false;
     hasPlayedVideoPuzzle = false;
-    hasAutoDemoedReels = false;
     cancelCocktailPuzzleIntro();
     cancelVideoPuzzleIntro();
-    if (reelsOpen) closeReels(true);
     introRunning = true;
 
     // Reset to spread 0 so Rasul Sattarli Portada is already static and ready underneath
@@ -425,27 +449,9 @@
   function warmUpBarVideos() {
     if (barVideosWarmed) return;
     barVideosWarmed = true;
-    if (isMobileViewport()) {
-      document.querySelectorAll("#s3Puzzle video").forEach(v => ensureVideoLoaded(v));
-    } else {
-      if (spotVideos[activeReelIdx]) ensureVideoLoaded(spotVideos[activeReelIdx]);
-      const nextIdx = (activeReelIdx + 1) % REELS_DATA.length;
-      if (spotVideos[nextIdx]) ensureVideoLoaded(spotVideos[nextIdx]);
-    }
-  }
-
-  function playMobileGridVideos() {
-    if (!isMobileViewport() || reelsOpen) return;
-    document.querySelectorAll("#s3Puzzle video").forEach(v => {
-      ensureVideoLoaded(v);
-      if (v.paused) v.play().catch(() => {});
-    });
-  }
-
-  function pauseMobileGridVideos() {
-    document.querySelectorAll("#s3Puzzle video").forEach(v => {
-      if (!v.paused) v.pause();
-    });
+    if (spotVideos[activeReelIdx]) ensureVideoLoaded(spotVideos[activeReelIdx]);
+    const nextIdx = (activeReelIdx + 1) % REELS_DATA.length;
+    if (spotVideos[nextIdx]) ensureVideoLoaded(spotVideos[nextIdx]);
   }
 
   function disperseIntro() {
@@ -495,8 +501,6 @@
     const isCover = clamped === 0;
     currentSpread = clamped;
 
-    clearTimeout(reelsAutoTimer);
-    if (reelsOpen && clamped !== 2) closeReels(true);
     if (clamped !== 1 && cocktailPuzzleActive) cancelCocktailPuzzleIntro();
     if (clamped !== 2 && videoPuzzleActive) cancelVideoPuzzleIntro();
 
@@ -521,53 +525,29 @@
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Spread 2: Mobile leftward marquee | Desktop Puzzle Overview (12) -> Centered Cocktail Spotlight
-    updateCocktailMarqueeState();
-    if (clamped === 1 && !isMobileViewport() && !hasPlayedCocktailPuzzle && !introRunning && !reducedMotion) {
+    // Spread 2 (Desktop & Mobile): 12-tile interlocking puzzle overview -> Centered Cocktail Spotlight
+    if (clamped === 1 && !hasPlayedCocktailPuzzle && !introRunning && !reducedMotion) {
       startCocktailPuzzleIntro();
     } else {
-      syncDesktopCocktailShowcase();
+      syncCocktailShowcase();
     }
 
-    // Spread 3:
-    // - Mobile: All 6 moving video squares first -> first-visit auto-morph into Vertical Reels
-    // - Desktop: 6-tile interlocking puzzle intro -> Centered Cinematic Video Spotlight
+    // Spread 3 (Desktop & Mobile): 6-tile interlocking puzzle overview -> Centered Cinematic Video Spotlight
     clearTimeout(videoPauseTimer);
-    if (isMobileViewport()) {
-      pauseVideoSpotlight();
-      if (clamped >= 1 && clamped <= 3) {
-        if (!lb.classList.contains("open") && !reelsOpen) playMobileGridVideos();
-      } else {
-        videoPauseTimer = setTimeout(() => {
-          if (currentSpread < 1 || currentSpread > 3) pauseMobileGridVideos();
-        }, 550);
-      }
-
-      if (clamped === 2 && !hasAutoDemoedReels && !reelsOpen && !introRunning && !reducedMotion) {
-        reelsAutoTimer = setTimeout(() => {
-          if (currentSpread === 2 && isMobileViewport() && !hasAutoDemoedReels && !reelsOpen && !introRunning) {
-            const firstTile = document.querySelector('.reel-tile[data-reel-idx="0"]');
-            openReels(0, firstTile);
-          }
-        }, 1150);
+    if (clamped === 2) {
+      if (!lb.classList.contains("open") && !introRunning) {
+        if (!hasPlayedVideoPuzzle && !reducedMotion) {
+          startVideoPuzzleIntro();
+        } else {
+          activateVideoSpotlight(activeReelIdx);
+        }
       }
     } else {
-      pauseMobileGridVideos();
-      if (clamped === 2) {
-        if (!lb.classList.contains("open") && !introRunning) {
-          if (!hasPlayedVideoPuzzle && !reducedMotion) {
-            startVideoPuzzleIntro();
-          } else {
-            activateVideoSpotlight(activeReelIdx);
-          }
+      videoPauseTimer = setTimeout(() => {
+        if (currentSpread !== 2) {
+          pauseVideoSpotlight();
         }
-      } else {
-        videoPauseTimer = setTimeout(() => {
-          if (currentSpread !== 2) {
-            pauseVideoSpotlight();
-          }
-        }, 420);
-      }
+      }, 420);
     }
   }
 
@@ -579,17 +559,17 @@
 
   let spotWheelLock = false;
   window.addEventListener("wheel", (e) => {
-    if (introRunning || reelsOpen || lb.classList.contains("open")) return;
-    // Horizontal trackpad gesture over Desktop Spotlights steps cards cleanly
-    if (!isMobileViewport() && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
-      if (e.target.closest("#s3Theater") && currentSpread === 2) {
+    if (introRunning || lb.classList.contains("open")) return;
+    // Horizontal trackpad gesture over Spotlights steps cards cleanly
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
+      if (e.target.closest("#s3Theater") && currentSpread === 2 && !videoPuzzleActive) {
         if (spotWheelLock) return;
         spotWheelLock = true;
         selectVideoSpotlight(e.deltaX > 0 ? activeReelIdx + 1 : activeReelIdx - 1);
         setTimeout(() => { spotWheelLock = false; }, 420);
         return;
       }
-      if (e.target.closest("#s2Spotlight") && currentSpread === 1) {
+      if (e.target.closest("#s2Spotlight") && currentSpread === 1 && !cocktailPuzzleActive) {
         if (spotWheelLock) return;
         spotWheelLock = true;
         selectDrink(e.deltaX > 0 ? currentDrink + 1 : currentDrink - 1);
@@ -597,7 +577,6 @@
         return;
       }
     }
-    if (e.target.closest(".s2-thumbs")) return;
     const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (Math.abs(delta) < 18 || wheelLocked) return;
     wheelLocked = true;
@@ -607,14 +586,14 @@
 
   let touchStartX = 0, touchStartY = 0, touchIgnore = false;
   document.getElementById("spreadStage").addEventListener("touchstart", (e) => {
-    if (introRunning || reelsOpen || lb.classList.contains("open") || e.touches.length !== 1) return;
-    touchIgnore = !!e.target.closest(".s2-thumbs, #spotStage, #s2SpotStage");
+    if (introRunning || lb.classList.contains("open") || e.touches.length !== 1) return;
+    touchIgnore = !!e.target.closest("#spotStage, #s2SpotStage");
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
   }, { passive: true });
 
   document.getElementById("spreadStage").addEventListener("touchend", (e) => {
-    if (introRunning || reelsOpen || lb.classList.contains("open") || touchIgnore || !e.changedTouches.length) return;
+    if (introRunning || lb.classList.contains("open") || touchIgnore || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
@@ -623,23 +602,16 @@
   }, { passive: true });
 
   document.addEventListener("keydown", (e) => {
-    if (reelsOpen) {
-      if (e.key === "Escape") { closeReels(false); return; }
-      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); nextReel(); return; }
-      if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); prevReel(); return; }
-      return;
-    }
     if (e.key === "Escape") {
       if (lb.classList.contains("open")) { closeLightbox(); return; }
       if (introRunning) { disperseIntro(); return; }
     }
     if (introRunning || lb.classList.contains("open")) return;
-    // Left/Right arrows navigate active Desktop Spotlight carousels directly
-    if (currentSpread === 2 && !isMobileViewport()) {
+    if (currentSpread === 2 && !videoPuzzleActive) {
       if (e.key === "ArrowRight") { e.preventDefault(); selectVideoSpotlight(activeReelIdx + 1); return; }
       if (e.key === "ArrowLeft") { e.preventDefault(); selectVideoSpotlight(activeReelIdx - 1); return; }
     }
-    if (currentSpread === 1 && !isMobileViewport()) {
+    if (currentSpread === 1 && !cocktailPuzzleActive) {
       if (e.key === "ArrowRight") { e.preventDefault(); selectDrink(currentDrink + 1); return; }
       if (e.key === "ArrowLeft") { e.preventDefault(); selectDrink(currentDrink - 1); return; }
     }
@@ -648,88 +620,9 @@
     else if (e.key >= "1" && e.key <= "6") goToSpread(Number(e.key) - 1);
   });
 
-  // Spread 2: Cocktail Showcase + Mobile Slow Seamless Leftward Thumbnail Loop
-  const s2Thumbs = document.getElementById("s2Thumbs");
-  const s2Wrap = document.getElementById("s2FeaturedWrap");
-  const s2MainImg = document.getElementById("s2MainImg");
-  const s2MainTitle = document.getElementById("s2MainTitle");
-
-  let marqueeRaf = null;
-  let marqueeLastTs = 0;
-  let marqueePos = 0;
-  let marqueePaused = false;
-  let marqueeResumeTimer = null;
-
-  function getMarqueeLoopWidth() {
-    const first = s2Thumbs.firstElementChild;
-    const clone = s2Thumbs.querySelector(".s2-thumb.is-clone");
-    if (first && clone && clone.offsetLeft > first.offsetLeft) {
-      return clone.offsetLeft - first.offsetLeft;
-    }
-    return s2Thumbs.scrollWidth / 2;
-  }
-
-  function tickCocktailMarquee(ts) {
-    if (currentSpread !== 1 || window.innerWidth > 860 || marqueePaused) {
-      marqueeRaf = null;
-      return;
-    }
-    if (!marqueeLastTs) marqueeLastTs = ts;
-    const dt = Math.min((ts - marqueeLastTs) / 1000, 0.05);
-    marqueeLastTs = ts;
-
-    const loopW = getMarqueeLoopWidth();
-    if (loopW > 0) {
-      // Gentle calm drift: 24px/sec to the left (scrollLeft increases smoothly, wraps seamlessly at loopW)
-      marqueePos += 24 * dt;
-      if (marqueePos >= loopW) marqueePos -= loopW;
-      s2Thumbs.scrollLeft = marqueePos;
-    }
-    marqueeRaf = requestAnimationFrame(tickCocktailMarquee);
-  }
-
-  function updateCocktailMarqueeState() {
-    const shouldRun = (
-      currentSpread === 1 &&
-      window.innerWidth <= 860 &&
-      !marqueePaused &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-    if (shouldRun) {
-      if (!marqueeRaf) {
-        marqueePos = s2Thumbs.scrollLeft;
-        marqueeLastTs = 0;
-        marqueeRaf = requestAnimationFrame(tickCocktailMarquee);
-      }
-    } else if (marqueeRaf) {
-      cancelAnimationFrame(marqueeRaf);
-      marqueeRaf = null;
-    }
-  }
-
-  function pauseMarqueeTemporarily(resumeDelay) {
-    marqueePaused = true;
-    clearTimeout(marqueeResumeTimer);
-    if (marqueeRaf) {
-      cancelAnimationFrame(marqueeRaf);
-      marqueeRaf = null;
-    }
-    if (resumeDelay) {
-      marqueeResumeTimer = setTimeout(() => {
-        marqueePaused = false;
-        const loopW = getMarqueeLoopWidth();
-        marqueePos = loopW > 0 ? (s2Thumbs.scrollLeft % loopW) : s2Thumbs.scrollLeft;
-        updateCocktailMarqueeState();
-      }, resumeDelay);
-    }
-  }
-
-  s2Thumbs.addEventListener("touchstart", () => pauseMarqueeTemporarily(0), { passive: true });
-  s2Thumbs.addEventListener("touchend", () => pauseMarqueeTemporarily(1500), { passive: true });
-  s2Thumbs.addEventListener("touchcancel", () => pauseMarqueeTemporarily(1500), { passive: true });
-  s2Thumbs.addEventListener("pointerdown", () => pauseMarqueeTemporarily(0), { passive: true });
-  s2Thumbs.addEventListener("pointerup", () => pauseMarqueeTemporarily(1500), { passive: true });
-
+  /* =====================================================================
+     SPREAD 2 — UNIFIED COCKTAIL PUZZLE -> CENTERED CINEMA SPOTLIGHT (12 DRINKS)
+     ===================================================================== */
   let drinkSpotCards = [];
 
   function buildCocktailSpotlight() {
@@ -757,7 +650,7 @@
       });
     });
     syncCocktailSpotlightUI();
-    if (cocktailPuzzleActive && !isMobileViewport()) {
+    if (cocktailPuzzleActive) {
       layoutSpotlightPuzzleTiles(s2SpotStage, drinkSpotCards, "cocktails");
     }
   }
@@ -781,12 +674,6 @@
     const drinks = I18N[lang].drinks;
     if (typeof targetIdx === "number") {
       currentDrink = ((targetIdx % drinks.length) + drinks.length) % drinks.length;
-      s2Thumbs.querySelectorAll(".s2-thumb").forEach(b => {
-        const match = Number(b.getAttribute("data-drink")) === currentDrink;
-        b.classList.toggle("is-selected", match);
-        if (!b.classList.contains("is-clone")) b.setAttribute("aria-selected", match ? "true" : "false");
-      });
-      updateFeaturedDrink(true);
     }
     syncCocktailSpotlightUI();
 
@@ -799,24 +686,24 @@
 
     cocktailMorphTimer = setTimeout(() => {
       if (s2Spotlight) s2Spotlight.classList.remove("is-morphing");
-      if (currentSpread === 1 && !isMobileViewport() && !drinkUserPaused && !lb.classList.contains("open")) {
-        restartDesktopCocktailCycle();
+      if (currentSpread === 1 && !drinkUserPaused && !lb.classList.contains("open")) {
+        restartCocktailCycle();
       }
     }, 900);
   }
 
   function startCocktailPuzzleIntro() {
-    if (!s2Spotlight || !s2SpotStage || !drinkSpotCards.length || isMobileViewport()) return;
+    if (!s2Spotlight || !s2SpotStage || !drinkSpotCards.length) return;
     hasPlayedCocktailPuzzle = true;
     cocktailPuzzleActive = true;
-    stopDesktopCocktailShowcase();
+    stopCocktailShowcase();
     clearTimeout(cocktailPuzzleTimer);
     clearTimeout(cocktailMorphTimer);
 
     const ok = layoutSpotlightPuzzleTiles(s2SpotStage, drinkSpotCards, "cocktails");
     if (!ok) {
       cocktailPuzzleActive = false;
-      syncDesktopCocktailShowcase();
+      syncCocktailShowcase();
       return;
     }
 
@@ -831,7 +718,7 @@
       if (currentSpread === 1 && cocktailPuzzleActive) {
         finishCocktailPuzzleIntro(currentDrink);
       }
-    }, DESK_PUZZLE_HOLD_MS);
+    }, PUZZLE_HOLD_MS);
   }
 
   function syncCocktailSpotlightUI() {
@@ -848,59 +735,28 @@
     });
   }
 
-  function renderCocktailThumbs() {
-    const drinks = I18N[lang].drinks;
-    const makeBtn = (d, i, isClone) => `
-      <button type="button" class="s2-thumb ${i === currentDrink ? 'is-selected' : ''} ${isClone ? 'is-clone' : ''}" data-drink="${i}" ${isClone ? 'aria-hidden="true" tabindex="-1"' : `role="option" aria-selected="${i === currentDrink}" aria-label="${d.t}"`}>
-        <img src="${d.img}" alt="${isClone ? '' : d.t}" decoding="async">
-      </button>
-    `;
-    s2Thumbs.innerHTML =
-      drinks.map((d, i) => makeBtn(d, i, false)).join("") +
-      drinks.map((d, i) => makeBtn(d, i, true)).join("");
-
-    s2Thumbs.querySelectorAll(".s2-thumb").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectDrink(Number(btn.getAttribute("data-drink")));
-        if (window.innerWidth <= 860) pauseMarqueeTemporarily(1800);
-      });
-    });
-    buildCocktailSpotlight();
-    updateFeaturedDrink(true);
-    updateCocktailMarqueeState();
-  }
-
   function selectDrink(idx) {
     const drinks = I18N[lang].drinks;
     currentDrink = ((idx % drinks.length) + drinks.length) % drinks.length;
-    s2Thumbs.querySelectorAll(".s2-thumb").forEach(b => {
-      const match = Number(b.getAttribute("data-drink")) === currentDrink;
-      b.classList.toggle("is-selected", match);
-      if (!b.classList.contains("is-clone")) {
-        b.setAttribute("aria-selected", match ? "true" : "false");
-      }
-    });
     syncCocktailSpotlightUI();
-    updateFeaturedDrink(false);
-    if (currentSpread === 1 && !isMobileViewport() && !cocktailPuzzleActive) {
-      if (!drinkUserPaused && !lb.classList.contains("open")) restartDesktopCocktailCycle();
+    if (currentSpread === 1 && !cocktailPuzzleActive) {
+      if (!drinkUserPaused && !lb.classList.contains("open")) restartCocktailCycle();
       else if (s2SpotFill) s2SpotFill.classList.remove("is-running");
     }
   }
 
-  function stopDesktopCocktailShowcase() {
+  function stopCocktailShowcase() {
     clearTimeout(drinkAutoTimer);
     drinkAutoTimer = null;
     if (s2Spotlight) s2Spotlight.classList.remove("is-living", "is-paused");
     if (s2SpotFill) s2SpotFill.classList.remove("is-running");
   }
 
-  function restartDesktopCocktailCycle() {
+  function restartCocktailCycle() {
     clearTimeout(drinkAutoTimer);
     drinkAutoTimer = null;
     const canRun = (
       currentSpread === 1 &&
-      !isMobileViewport() &&
       !cocktailPuzzleActive &&
       !drinkUserPaused &&
       !lb.classList.contains("open") &&
@@ -917,46 +773,47 @@
     s2Spotlight.classList.add("is-living");
     s2SpotFill.classList.add("is-running");
     drinkAutoTimer = setTimeout(() => {
-      if (currentSpread === 1 && !isMobileViewport() && !cocktailPuzzleActive && !drinkUserPaused && !lb.classList.contains("open") && !document.hidden) {
+      if (currentSpread === 1 && !cocktailPuzzleActive && !drinkUserPaused && !lb.classList.contains("open") && !document.hidden) {
         selectDrink(currentDrink + 1);
       }
     }, DRINK_AUTO_MS);
   }
 
-  function syncDesktopCocktailShowcase() {
-    if (currentSpread !== 1 || isMobileViewport() || cocktailPuzzleActive) {
-      stopDesktopCocktailShowcase();
+  function syncCocktailShowcase() {
+    if (currentSpread !== 1 || cocktailPuzzleActive) {
+      stopCocktailShowcase();
       return;
     }
     syncCocktailSpotlightUI();
     if (!drinkUserPaused && !lb.classList.contains("open")) {
-      restartDesktopCocktailCycle();
+      restartCocktailCycle();
     }
   }
 
-  // Desktop Cocktail Spotlight: pause on hover/touch, resume when cursor/finger leaves
+  // Mouse hover pauses auto-advancing; resumes cleanly when cursor leaves
   if (s2Spotlight) {
     s2Spotlight.addEventListener("pointerenter", (e) => {
-      if (e.pointerType !== "mouse" || isMobileViewport() || currentSpread !== 1 || cocktailPuzzleActive) return;
+      if (e.pointerType !== "mouse" || currentSpread !== 1 || cocktailPuzzleActive) return;
       drinkUserPaused = true;
       clearTimeout(drinkAutoTimer);
       drinkAutoTimer = null;
       s2Spotlight.classList.add("is-paused");
     });
     s2Spotlight.addEventListener("pointerleave", (e) => {
-      if (e.pointerType !== "mouse" || isMobileViewport()) return;
+      if (e.pointerType !== "mouse") return;
       drinkUserPaused = false;
       s2Spotlight.classList.remove("is-paused");
-      if (currentSpread === 1 && !cocktailPuzzleActive && !lb.classList.contains("open")) restartDesktopCocktailCycle();
+      if (currentSpread === 1 && !cocktailPuzzleActive && !lb.classList.contains("open")) restartCocktailCycle();
     });
   }
 
-  // Touch drag support on desktop/tablet screens (> 860px) for Cocktail Spotlight
+  // Touch hold pauses & horizontal swipe steps cocktails smoothly on mobile & touchscreens
   if (s2SpotStage) {
-    let dTouchX = 0, dTouchY = 0;
+    let dTouchX = 0, dTouchY = 0, dTouchActive = false;
     s2SpotStage.addEventListener("touchstart", (e) => {
-      if (isMobileViewport() || e.touches.length !== 1) return;
+      if (cocktailPuzzleActive || currentSpread !== 1 || lb.classList.contains("open") || e.touches.length !== 1) return;
       e.stopPropagation();
+      dTouchActive = true;
       drinkUserPaused = true;
       clearTimeout(drinkAutoTimer);
       drinkAutoTimer = null;
@@ -966,47 +823,33 @@
     }, { passive: true });
 
     s2SpotStage.addEventListener("touchmove", (e) => {
-      if (isMobileViewport() || e.touches.length !== 1) return;
+      if (!dTouchActive || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - dTouchX;
       const dy = e.touches[0].clientY - dTouchY;
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
         e.preventDefault();
         e.stopPropagation();
       }
     }, { passive: false });
 
     const endDrinkTouch = (e) => {
-      if (isMobileViewport()) return;
+      if (!dTouchActive) return;
+      dTouchActive = false;
       e.stopPropagation();
       const t = e.changedTouches && e.changedTouches[0];
       const dx = t ? t.clientX - dTouchX : 0;
       drinkUserPaused = false;
       if (s2Spotlight) s2Spotlight.classList.remove("is-paused");
-      if (Math.abs(dx) > 36) {
+      if (Math.abs(dx) > 32) {
         selectDrink(dx < 0 ? currentDrink + 1 : currentDrink - 1);
-      } else if (currentSpread === 1 && !lb.classList.contains("open")) {
-        restartDesktopCocktailCycle();
+      } else if (currentSpread === 1 && !cocktailPuzzleActive && !lb.classList.contains("open")) {
+        restartCocktailCycle();
       }
     };
     s2SpotStage.addEventListener("touchend", endDrinkTouch, { passive: true });
     s2SpotStage.addEventListener("touchcancel", endDrinkTouch, { passive: true });
   }
 
-  function updateFeaturedDrink(instant) {
-    const d = I18N[lang].drinks[currentDrink];
-    const apply = () => {
-      s2MainImg.src = d.img;
-      s2MainImg.alt = d.t;
-      s2MainTitle.textContent = d.t;
-      s2Wrap.classList.toggle("is-contain", !!d.contain);
-      s2Wrap.classList.remove("is-swapping");
-    };
-    if (instant) apply();
-    else { s2Wrap.classList.add("is-swapping"); setTimeout(apply, 110); }
-  }
-
-  document.getElementById("drinkPrev").addEventListener("click", () => selectDrink(currentDrink - 1));
-  document.getElementById("drinkNext").addEventListener("click", () => selectDrink(currentDrink + 1));
   if (s2SpotPrev) s2SpotPrev.addEventListener("click", () => selectDrink(currentDrink - 1));
   if (s2SpotNext) s2SpotNext.addEventListener("click", () => selectDrink(currentDrink + 1));
   if (s2ZoomBtn) {
@@ -1119,7 +962,7 @@
   }
 
   function startVideoPuzzleIntro() {
-    if (!s3Theater || !spotStage || !spotCards.length || isMobileViewport()) return;
+    if (!s3Theater || !spotStage || !spotCards.length) return;
     hasPlayedVideoPuzzle = true;
     videoPuzzleActive = true;
     pauseVideoSpotlight();
@@ -1145,7 +988,7 @@
       if (currentSpread === 2 && videoPuzzleActive) {
         finishVideoPuzzleIntro(activeReelIdx);
       }
-    }, DESK_PUZZLE_HOLD_MS);
+    }, PUZZLE_HOLD_MS);
   }
 
   function stopVideoProgressLoop() {
@@ -1280,7 +1123,7 @@
   if (spotStage) {
     let vTouchStartX = 0, vTouchStartY = 0;
     spotStage.addEventListener("touchstart", (e) => {
-      if (currentSpread !== 2 || lb.classList.contains("open") || e.touches.length !== 1) return;
+      if (videoPuzzleActive || currentSpread !== 2 || lb.classList.contains("open") || e.touches.length !== 1) return;
       e.stopPropagation();
       spotHoldPaused = true;
       vTouchStartX = e.touches[0].clientX;
@@ -1305,12 +1148,12 @@
       const t = e.changedTouches && e.changedTouches[0];
       const dx = t ? t.clientX - vTouchStartX : 0;
       spotHoldPaused = false;
-      if (Math.abs(dx) > 36) {
+      if (Math.abs(dx) > 32) {
         selectVideoSpotlight(dx < 0 ? activeReelIdx + 1 : activeReelIdx - 1);
       } else if (spotPendingAdvance) {
         spotPendingAdvance = false;
         selectVideoSpotlight(activeReelIdx + 1);
-      } else if (currentSpread === 2 && !lb.classList.contains("open")) {
+      } else if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open")) {
         const activeVid = spotVideos[activeReelIdx];
         if (activeVid) activeVid.play().catch(() => {});
         if (!spotProgressRaf) startVideoProgressLoop();
@@ -1320,266 +1163,20 @@
     spotStage.addEventListener("touchcancel", endVideoTouch, { passive: true });
   }
 
-  /* =====================================================================
-     MOBILE-ONLY VERTICAL REELS ENGINE (6 Live Puzzle Squares <-> Full-Screen Reels)
-     ===================================================================== */
-  let reelVideos = [];
-
-  function buildReelsSlides() {
-    if (!reelsTrack) return;
-    reelsTrack.innerHTML = REELS_DATA.map((r, i) => `
-      <div class="reel-slide" data-slide="${i}">
-        <video muted loop playsinline preload="none" poster="${r.poster}" data-src="${r.src}"></video>
-      </div>
-    `).join("");
-    reelVideos = Array.from(reelsTrack.querySelectorAll("video"));
-  }
-  buildReelsSlides();
-
-  function hideReelsSwipeHint() {
-    clearTimeout(reelsHintTimer);
-    if (reelsSwipeHint) reelsSwipeHint.classList.remove("is-visible");
-  }
-
-  function showReelsSwipeHint(isLast) {
-    if (!reelsSwipeHint || !reelsSwipeText) return;
-    clearTimeout(reelsHintTimer);
-    reelsSwipeText.textContent = isLast ? I18N[lang].reelSwipeEnd : I18N[lang].reelSwipe;
-    reelsSwipeHint.classList.add("is-visible");
-    reelsHintTimer = setTimeout(() => {
-      reelsSwipeHint.classList.remove("is-visible");
-    }, isLast ? 2600 : 3400);
-  }
-
-  function updateReelsUI() {
-    if (!reelsCaption || !reelsCount) return;
-    reelsCaption.textContent = getReelTitle(activeReelIdx);
-    reelsCount.textContent = `${activeReelIdx + 1} / ${REELS_DATA.length}`;
-    reelsSegs.forEach((seg, i) => {
-      seg.classList.toggle("is-current", i === activeReelIdx);
-      seg.classList.toggle("is-seen", i < activeReelIdx);
-    });
-  }
-
-  function activateReelMedia(idx) {
-    reelVideos.forEach((v, i) => {
-      if (i === idx) {
-        ensureVideoLoaded(v);
-        try { v.currentTime = 0; } catch (_) {}
-        v.play().catch(() => {});
-      } else {
-        if (!v.paused) v.pause();
-        if (i === idx + 1) ensureVideoLoaded(v);
-      }
-    });
-  }
-
-  function goToReel(idx, instant) {
-    const clamped = Math.max(0, Math.min(REELS_DATA.length - 1, idx));
-    activeReelIdx = clamped;
-    if (instant) reelsTrack.classList.add("is-dragging");
-    else reelsTrack.classList.remove("is-dragging");
-    reelsTrack.style.transform = `translate3d(0, ${-clamped * 100}%, 0)`;
-    if (instant) {
-      void reelsTrack.offsetHeight;
-      reelsTrack.classList.remove("is-dragging");
-    }
-    updateReelsUI();
-    activateReelMedia(clamped);
-    if (!instant) {
-      hideReelsSwipeHint();
-      if (clamped === REELS_DATA.length - 1) {
-        setTimeout(() => {
-          if (reelsOpen && activeReelIdx === REELS_DATA.length - 1) {
-            showReelsSwipeHint(true);
-          }
-        }, 420);
-      }
-    }
-  }
-
-  function nextReel() {
-    if (!reelsOpen) return;
-    hideReelsSwipeHint();
-    if (activeReelIdx < REELS_DATA.length - 1) {
-      goToReel(activeReelIdx + 1, false);
-    } else {
-      // End of Reels tour -> morph cleanly back to the 6 live moving puzzle squares!
-      closeReels(false);
-    }
-  }
-
-  function prevReel() {
-    if (!reelsOpen) return;
-    hideReelsSwipeHint();
-    if (activeReelIdx > 0) {
-      goToReel(activeReelIdx - 1, false);
-    }
-  }
-
-  function openReels(startIdx, fromTileEl) {
-    if (!reelsOverlay || !reelsStage) return;
-    clearTimeout(reelsAutoTimer);
-    clearTimeout(reelsCloseTimer);
-    hasAutoDemoedReels = true;
-    reelsOpen = true;
-    pauseMobileGridVideos();
-
-    goToReel(startIdx, true);
-
-    const tile = fromTileEl || document.querySelector(`.reel-tile[data-reel-idx="${startIdx}"]`);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    reelsStage.style.transition = "none";
-    reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
-    reelsOverlay.classList.add("open");
-
-    if (tile && !reduced) {
-      const src = tile.getBoundingClientRect();
-      const dst = reelsStage.getBoundingClientRect();
-      if (src.width > 0 && dst.width > 0) {
-        const dx = Math.round((src.left + src.width / 2) - (dst.left + dst.width / 2));
-        const dy = Math.round((src.top + src.height / 2) - (dst.top + dst.height / 2));
-        const sx = (src.width / dst.width).toFixed(4);
-        const sy = (src.height / dst.height).toFixed(4);
-        reelsStage.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-        void reelsStage.offsetWidth;
-        reelsStage.style.transition = "transform 0.56s cubic-bezier(0.22, 1, 0.36, 1)";
-        reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
-      }
-    }
-
-    const isLast = startIdx === REELS_DATA.length - 1;
-    clearTimeout(reelsHintTimer);
-    reelsHintTimer = setTimeout(() => {
-      if (reelsOpen) showReelsSwipeHint(isLast);
-    }, 340);
-  }
-
-  function closeReels(instant) {
-    if (!reelsOpen) return;
-    reelsOpen = false;
-    hasAutoDemoedReels = true;
-    clearTimeout(reelsAutoTimer);
-    clearTimeout(reelsCloseTimer);
-    hideReelsSwipeHint();
-
-    reelVideos.forEach(v => { if (!v.paused) v.pause(); });
-
-    const tile = document.querySelector(`.reel-tile[data-reel-idx="${activeReelIdx}"]`);
-    const reduced = instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (tile && !reduced && currentSpread === 2 && isMobileViewport()) {
-      const src = tile.getBoundingClientRect();
-      const dst = reelsStage.getBoundingClientRect();
-      if (src.width > 0 && dst.width > 0) {
-        const dx = Math.round((src.left + src.width / 2) - (dst.left + dst.width / 2));
-        const dy = Math.round((src.top + src.height / 2) - (dst.top + dst.height / 2));
-        const sx = (src.width / dst.width).toFixed(4);
-        const sy = (src.height / dst.height).toFixed(4);
-        reelsStage.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
-        reelsStage.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-      }
-    }
-
-    reelsOverlay.classList.remove("open");
-
-    reelsCloseTimer = setTimeout(() => {
-      if (reelsStage) {
-        reelsStage.style.transition = "none";
-        reelsStage.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
-      }
-      if (!reelsOpen && isMobileViewport() && currentSpread >= 1 && currentSpread <= 3) {
-        playMobileGridVideos();
-      }
-    }, instant ? 20 : 240);
-  }
-
-  // Tapping any of the 6 mobile puzzle squares FLIP-morphs cleanly into Reels at that video
-  document.querySelectorAll(".reel-tile[data-reel-idx]").forEach(tile => {
-    tile.addEventListener("click", () => {
-      if (!isMobileViewport()) return;
-      openReels(Number(tile.getAttribute("data-reel-idx")), tile);
-    });
-  });
-
-  if (reelsCloseBtn) reelsCloseBtn.addEventListener("click", () => closeReels(false));
-
-  // Native-feeling vertical finger-follow touch swipe inside Mobile Reels
-  let reelTouchStartY = 0;
-  let reelTouchStartX = 0;
-  let reelDragDy = 0;
-  let reelDragging = false;
-
-  if (reelsViewport) {
-    reelsViewport.addEventListener("touchstart", (e) => {
-      if (!reelsOpen || e.touches.length !== 1) return;
-      e.stopPropagation();
-      reelDragging = true;
-      reelDragDy = 0;
-      reelTouchStartY = e.touches[0].clientY;
-      reelTouchStartX = e.touches[0].clientX;
-      reelsTrack.classList.add("is-dragging");
-    }, { passive: true });
-
-    reelsViewport.addEventListener("touchmove", (e) => {
-      if (!reelDragging || !reelsOpen || e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - reelTouchStartY;
-      const dx = e.touches[0].clientX - reelTouchStartX;
-      if (Math.abs(dy) > Math.abs(dx)) {
-        e.preventDefault();
-        e.stopPropagation();
-        const atStart = activeReelIdx === 0 && dy > 0;
-        const atEnd = activeReelIdx === REELS_DATA.length - 1 && dy < 0;
-        reelDragDy = (atStart || atEnd) ? dy * 0.42 : dy;
-        reelsTrack.style.transform = `translate3d(0, calc(${-activeReelIdx * 100}% + ${reelDragDy}px), 0)`;
-      }
-    }, { passive: false });
-
-    const endReelTouch = (e) => {
-      if (!reelDragging || !reelsOpen) return;
-      e.stopPropagation();
-      reelDragging = false;
-      reelsTrack.classList.remove("is-dragging");
-      if (reelDragDy < -48) {
-        nextReel();
-      } else if (reelDragDy > 48) {
-        if (activeReelIdx > 0) prevReel();
-        else if (reelDragDy > 72) closeReels(false);
-        else reelsTrack.style.transform = `translate3d(0, ${-activeReelIdx * 100}%, 0)`;
-      } else {
-        reelsTrack.style.transform = `translate3d(0, ${-activeReelIdx * 100}%, 0)`;
-      }
-      reelDragDy = 0;
-    };
-    reelsViewport.addEventListener("touchend", endReelTouch, { passive: true });
-    reelsViewport.addEventListener("touchcancel", endReelTouch, { passive: true });
-  }
-
   // Pause cleanly when browser tab is hidden and resume when visible
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stopVideoProgressLoop();
-      stopDesktopCocktailShowcase();
+      stopCocktailShowcase();
       spotVideos.forEach(v => { if (!v.paused) v.pause(); });
-      reelVideos.forEach(v => { if (!v.paused) v.pause(); });
-      pauseMobileGridVideos();
     } else {
-      if (isMobileViewport()) {
-        if (reelsOpen && reelVideos[activeReelIdx]) {
-          reelVideos[activeReelIdx].play().catch(() => {});
-        } else if (currentSpread >= 1 && currentSpread <= 3) {
-          playMobileGridVideos();
-        }
-      } else {
-        if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open") && !spotHoldPaused) {
-          const v = spotVideos[activeReelIdx];
-          if (v) v.play().catch(() => {});
-          startVideoProgressLoop();
-        }
-        if (currentSpread === 1 && !cocktailPuzzleActive && !drinkUserPaused && !lb.classList.contains("open")) {
-          restartDesktopCocktailCycle();
-        }
+      if (currentSpread === 2 && !videoPuzzleActive && !lb.classList.contains("open") && !spotHoldPaused) {
+        const v = spotVideos[activeReelIdx];
+        if (v) v.play().catch(() => {});
+        startVideoProgressLoop();
+      }
+      if (currentSpread === 1 && !cocktailPuzzleActive && !drinkUserPaused && !lb.classList.contains("open")) {
+        restartCocktailCycle();
       }
     }
   });
@@ -1588,7 +1185,7 @@
      EXPANDED FULL-SCREEN LIGHTBOX (Magnifying Glass -> Zoomed View with Clear X)
      ===================================================================== */
   function openImageLightbox(src, title) {
-    stopDesktopCocktailShowcase();
+    stopCocktailShowcase();
     lb.classList.remove("is-video");
     lbVid.pause();
     lbImg.src = src;
@@ -1622,7 +1219,7 @@
     lb.classList.remove("open");
     lbVid.pause();
 
-    if (currentSpread === 2 && !isMobileViewport()) {
+    if (currentSpread === 2 && !videoPuzzleActive) {
       const v = spotVideos[activeReelIdx];
       if (v) {
         ensureVideoLoaded(v);
@@ -1632,8 +1229,8 @@
         if (!spotHoldPaused) v.play().catch(() => {});
       }
       startVideoProgressLoop();
-    } else if (currentSpread === 1 && !isMobileViewport() && !drinkUserPaused && !cocktailPuzzleActive) {
-      restartDesktopCocktailCycle();
+    } else if (currentSpread === 1 && !drinkUserPaused && !cocktailPuzzleActive) {
+      restartCocktailCycle();
     }
   }
 
@@ -1713,9 +1310,8 @@
       });
     }
     updateVideoSpotlightUI();
-    updateReelsUI();
     document.getElementById("ctaWa").href = t.waUrl;
-    renderCocktailThumbs();
+    buildCocktailSpotlight();
     renderLedger();
     requestAnimationFrame(() => {
       syncDockIndicator(true);

@@ -631,99 +631,6 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   to   { transform: scaleX(1); }
 }
 
-/* Mobile Coctelería layout (hidden on desktop, active <= 860px) */
-.s2-grid {
-  display: none;
-}
-.s2-grid > * { min-width: 0; max-width: 100%; }
-.s2-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-.s2-featured-wrap {
-  position: relative;
-  width: min(100%, 355px);
-  aspect-ratio: 3 / 4;
-  max-height: min(54dvh, 465px);
-  background: #EAE8E2;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.s2-featured-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: opacity 0.22s ease;
-}
-.s2-featured-wrap.is-contain img { object-fit: contain; }
-.s2-featured-wrap.is-swapping img { opacity: 0.14; }
-
-.photo-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(16, 18, 17, 0.44);
-  color: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 3;
-  transition: background-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
-}
-.photo-nav-prev { left: 9px; }
-.photo-nav-next { right: 9px; }
-.photo-nav:hover { background: rgba(16, 18, 17, 0.72); color: #FFFFFF; }
-.photo-nav:active { transform: translateY(-50%) scale(0.92); }
-
-.s2-caption-bar {
-  width: min(100%, 355px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-top: 12px;
-}
-.s2-drink-title {
-  font-size: clamp(22px, 2.3vw, 29px);
-  font-weight: 500;
-  color: var(--ink);
-  text-align: center;
-}
-.s2-thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
-}
-.s2-thumb {
-  width: 100%;
-  height: min(17dvh, 148px);
-  overflow: hidden;
-  border-radius: 10px;
-  background: #EAE8E2;
-  opacity: 0.62;
-  border: 2px solid transparent;
-  transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
-}
-.s2-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.s2-thumb.is-clone { display: none; }
-.s2-thumb.is-selected {
-  opacity: 1;
-  border-color: var(--ink);
-  box-shadow: var(--shadow-sm);
-}
-
 /* =========================================================================
    SPREAD 3 — EN BARRA & SHARED CENTERED CINEMATIC SPOTLIGHT ENGINE
    ========================================================================= */
@@ -731,10 +638,6 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   position: relative;
   width: 100%;
   height: min(58dvh, 500px);
-}
-.s3-puzzle,
-.reels-overlay {
-  display: none;
 }
 .s3-theater {
   --spot-w: clamp(238px, 32dvh, 284px);
@@ -1056,91 +959,89 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 }
 
 /* =========================================================================
-   DESKTOP INTERLOCKING PUZZLE INTRO -> SPOTLIGHT MORPH (Spread 2 & Spread 3)
+   INTERLOCKING PUZZLE INTRO -> SPOTLIGHT MORPH (Spread 2 & Spread 3, All Viewports)
    Shows the full collection count at a glance (12 cocktails / 6 videos),
    then morphs the EXACT same cards smoothly into the Centered Spotlight!
    ========================================================================= */
-@media (min-width: 861px) {
-  .is-puzzle-snap .spot-card,
-  .is-puzzle-snap .spot-card::before,
-  .is-puzzle-snap .spot-card::after,
-  .is-puzzle-snap .spot-card img,
-  .is-puzzle-snap .spot-card video,
-  .is-puzzle-snap .spot-chrome,
-  .is-puzzle-snap .spot-nav {
-    transition: none !important;
-  }
+.is-puzzle-snap .spot-card,
+.is-puzzle-snap .spot-card::before,
+.is-puzzle-snap .spot-card::after,
+.is-puzzle-snap .spot-card img,
+.is-puzzle-snap .spot-card video,
+.is-puzzle-snap .spot-chrome,
+.is-puzzle-snap .spot-nav {
+  transition: none !important;
+}
 
-  .is-morphing .spot-card {
-    transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-                clip-path 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.68s var(--ease),
-                box-shadow 0.78s var(--ease);
-  }
-  .is-morphing .spot-card video,
-  .is-morphing .spot-card img {
-    transition: filter 0.78s var(--ease);
-  }
-  .is-morphing .spot-card::before {
-    transition: opacity 0.76s var(--ease);
-  }
+.is-morphing .spot-card {
+  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
+              clip-path 0.88s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.68s var(--ease),
+              box-shadow 0.78s var(--ease);
+}
+.is-morphing .spot-card video,
+.is-morphing .spot-card img {
+  transition: filter 0.78s var(--ease);
+}
+.is-morphing .spot-card::before {
+  transition: opacity 0.76s var(--ease);
+}
 
-  .is-puzzle-intro .spot-card {
-    transform: translate3d(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)), 0) scale(var(--ps, 1)) !important;
-    clip-path: inset(var(--cy, 0px) var(--cx, 0px) var(--cy, 0px) var(--cx, 0px) round var(--cr, 18px));
-    opacity: 1 !important;
-    z-index: 3 !important;
-    box-shadow: none !important;
-    cursor: pointer !important;
-    pointer-events: auto !important;
-  }
-  .is-puzzle-intro .spot-card:hover {
-    z-index: 4 !important;
-  }
-  .is-puzzle-intro .spot-card::before {
-    opacity: 0 !important;
-  }
-  .is-puzzle-intro .spot-card video,
-  .is-puzzle-intro .spot-card img {
-    filter: brightness(1) saturate(1) !important;
-  }
-  .is-puzzle-intro .spot-card.is-contain img {
-    object-fit: cover;
-  }
+.is-puzzle-intro .spot-card {
+  transform: translate3d(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)), 0) scale(var(--ps, 1)) !important;
+  clip-path: inset(var(--cy, 0px) var(--cx, 0px) var(--cy, 0px) var(--cx, 0px) round var(--cr, 18px));
+  opacity: 1 !important;
+  z-index: 3 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+.is-puzzle-intro .spot-card:hover {
+  z-index: 4 !important;
+}
+.is-puzzle-intro .spot-card::before {
+  opacity: 0 !important;
+}
+.is-puzzle-intro .spot-card video,
+.is-puzzle-intro .spot-card img {
+  filter: brightness(1) saturate(1) !important;
+}
+.is-puzzle-intro .spot-card.is-contain img {
+  object-fit: cover;
+}
 
-  /* 12-cocktail puzzle: pure crisp edge-to-edge photos with zero text clutter */
-  .s2-spotlight.is-puzzle-intro .spot-card::after,
-  .s2-spotlight.is-puzzle-intro .spot-meta {
-    opacity: 0 !important;
-  }
+/* 12-cocktail puzzle: pure crisp edge-to-edge photos with zero text clutter */
+.s2-spotlight.is-puzzle-intro .spot-card::after,
+.s2-spotlight.is-puzzle-intro .spot-meta {
+  opacity: 0 !important;
+}
 
-  /* 6-video puzzle: clean titles positioned inside each clipped tile's visible bottom */
-  .s3-theater.is-puzzle-intro .spot-card::after {
-    bottom: var(--cy, 0px);
-    height: 30%;
-    opacity: 0.92;
-  }
-  .s3-theater.is-puzzle-intro .spot-meta {
-    opacity: 1 !important;
-    left: 11px;
-    right: 11px;
-    bottom: calc(9px + var(--cy, 0px));
-  }
-  .s3-theater.is-puzzle-intro .spot-count {
-    opacity: 0 !important;
-  }
-  .s3-theater.is-puzzle-intro .spot-title {
-    font-size: 13.5px !important;
-    color: #FFFFFF !important;
-  }
+/* 6-video puzzle: clean scale-compensated titles positioned inside each clipped tile's visible bottom */
+.s3-theater.is-puzzle-intro .spot-card::after {
+  bottom: var(--cy, 0px);
+  height: 34%;
+  opacity: 0.92;
+}
+.s3-theater.is-puzzle-intro .spot-meta {
+  opacity: 1 !important;
+  left: calc(var(--cx, 0px) + 11px / var(--ps, 1));
+  right: calc(var(--cx, 0px) + 11px / var(--ps, 1));
+  bottom: calc(var(--cy, 0px) + 9px / var(--ps, 1));
+}
+.s3-theater.is-puzzle-intro .spot-count {
+  opacity: 0 !important;
+}
+.s3-theater.is-puzzle-intro .spot-title {
+  font-size: calc(14.5px / var(--ps, 1)) !important;
+  color: #FFFFFF !important;
+}
 
-  /* Chrome (progress + zoom) & arrows stay hidden until puzzle morphs into Spotlight */
-  .is-puzzle-intro .spot-chrome,
-  .is-puzzle-intro .spot-nav {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transition: opacity 0.14s ease !important;
-  }
+/* Chrome (progress + zoom) & arrows stay hidden until puzzle morphs into Spotlight */
+.is-puzzle-intro .spot-chrome,
+.is-puzzle-intro .spot-nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.14s ease !important;
 }
 
 /* =========================================================================
@@ -1636,303 +1537,52 @@ body.is-cover .fluid-dock {
   .s1-role { font-size: 15px; margin-bottom: 22px; }
   .s1-cta-wrap { width: 100%; }
 
-  /* Spread 2 Mobile — Keep Clean 3:4 Frame & Slow Leftward Marquee */
-  .s2-spotlight-shell { display: none !important; }
-  .s2-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
-  .s2-featured-wrap {
-    width: min(100%, 288px);
-    aspect-ratio: 3 / 4;
-    height: auto;
-    max-height: 44dvh;
+  /* Spread 2 & Spread 3 Mobile — Wide Unified Puzzle -> Centered Cinema Spotlight */
+  .s2-spotlight-shell {
+    width: calc(100% + 36px);
+    margin-inline: -18px;
+    height: min(58dvh, 470px);
   }
-  .photo-nav { width: 26px; height: 26px; border-radius: 7px; }
-  .photo-nav-prev { left: 8px; }
-  .photo-nav-next { right: 8px; }
-  .s2-caption-bar { width: 100%; padding-top: 8px; }
-  .s2-selector { width: 100%; min-width: 0; overflow: hidden; }
-  .s2-thumbs {
-    display: flex;
-    width: 100%;
-    overflow-x: auto;
-    gap: 6px;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+  .s2-spotlight {
+    --spot-w: min(80vw, 336px);
+    --spot-d1: min(68vw, 272px);
+    --spot-d2: 112vw;
   }
-  .s2-thumbs::-webkit-scrollbar { display: none; }
-  .s2-thumb { flex: 0 0 60px; height: 70px; border-radius: 8px; }
-  .s2-thumb.is-clone { display: block; }
-  .s2-drink-title { font-size: 23px; }
 
-  /* Spread 3 Mobile — 6-Video Interlocking Live Puzzle Grid -> Vertical Reels */
   .s3-stage-shell {
-    height: min(63dvh, 535px);
+    width: calc(100% + 36px);
+    margin-inline: -18px;
+    height: min(64dvh, 540px);
   }
   .s3-theater {
-    display: none !important;
-  }
-  .s3-puzzle {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(7, minmax(0, 1fr));
-    gap: 7px;
-    width: 100%;
-    height: 100%;
-  }
-  .reel-tile {
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
-    background: #141615;
-    cursor: pointer;
-    text-align: left;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    contain: paint;
-    transition: transform 0.18s var(--ease);
-  }
-  .reel-tile:active { transform: scale(0.98); }
-  .reel-tile::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 50%;
-    background: linear-gradient(to top, rgba(14, 16, 15, 0.72) 0%, rgba(14, 16, 15, 0.18) 60%, transparent 100%);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .reel-tile video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  /* Staggered interlocking 6-tile puzzle spans (2 cols x 7 rows = 14/14 full) */
-  .rt-0 { grid-column: 1 / 2; grid-row: 1 / 4; }
-  .rt-1 { grid-column: 2 / 3; grid-row: 1 / 3; }
-  .rt-2 { grid-column: 1 / 2; grid-row: 4 / 6; }
-  .rt-3 { grid-column: 2 / 3; grid-row: 3 / 5; }
-  .rt-4 { grid-column: 1 / 2; grid-row: 6 / 8; }
-  .rt-5 { grid-column: 2 / 3; grid-row: 5 / 8; }
-
-  .rt-0 video { object-position: center 30%; }
-  .rt-1 video { object-position: center 56%; }
-  .rt-2 video { object-position: center 68%; }
-  .rt-3 video { object-position: center 65%; }
-  .rt-4 video { object-position: center 50%; }
-  .rt-5 video { object-position: center 68%; }
-
-  .rt-title {
-    position: absolute;
-    left: 9px;
-    right: 32px;
-    bottom: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.15;
-    color: #FFFFFF;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-    z-index: 2;
-    pointer-events: none;
-  }
-  .rt-ico {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    width: 21px;
-    height: 21px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.90);
-    color: var(--ink);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-    z-index: 2;
-    pointer-events: none;
+    --spot-w: min(78vw, 326px);
+    --spot-d1: min(66vw, 266px);
+    --spot-d2: 112vw;
   }
 
-  /* Mobile Full-Viewport Vertical Reels Viewer (FLIP Morph From/To Puzzle Tile) */
-  .reels-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 940;
-    background: #0B0D0C;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
+  .spot-card {
+    border-radius: 16px;
+    clip-path: inset(0px 0px 0px 0px round 16px);
+  }
+  .spot-chrome { border-radius: 16px; }
+  .spot-card[data-pos="-2"],
+  .spot-card[data-pos="2"] {
     opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    will-change: opacity;
-    transition: opacity 0.34s var(--ease), visibility 0.34s;
-  }
-  .reels-overlay.open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-  .reels-stage {
-    position: relative;
-    width: 100vw;
-    height: 100dvh;
-    overflow: hidden;
-    background: #0B0D0C;
-    transform-origin: center center;
-    will-change: transform;
-    backface-visibility: hidden;
-    touch-action: none;
-  }
-  .reels-top-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 6;
-    padding: max(12px, env(safe-area-inset-top)) 14px 20px;
-    background: linear-gradient(to bottom, rgba(10, 12, 11, 0.62), transparent);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
     pointer-events: none;
   }
-  .reels-segs {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-    width: 100%;
-  }
-  .reels-segs .r-seg {
-    height: 2.5px;
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.30);
-    transition: background-color 0.25s ease;
-  }
-  .reels-segs .r-seg.is-seen { background: rgba(255, 255, 255, 0.62); }
-  .reels-segs .r-seg.is-current { background: #FFFFFF; }
-
-  .reels-close {
-    align-self: flex-end;
+  .spot-nav {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: rgba(18, 20, 19, 0.48);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #FFFFFF;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: auto;
-    transition: background-color 0.16s ease, transform 0.12s ease;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 18px rgba(10, 12, 11, 0.28);
   }
-  .reels-close:active { transform: scale(0.92); background: rgba(18, 20, 19, 0.78); }
-
-  .reels-viewport {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    touch-action: none;
-  }
-  .reels-track {
-    width: 100%;
-    height: 100%;
-    transform: translate3d(0, 0, 0);
-    will-change: transform;
-    transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .reels-track.is-dragging { transition: none; }
-  .reel-slide {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    background: #0B0D0C;
-    overflow: hidden;
-  }
-  .reel-slide video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .reels-bottom-hud {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 6;
-    padding: 48px 16px max(22px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(10, 12, 11, 0.78) 0%, rgba(10, 12, 11, 0.28) 56%, transparent 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    pointer-events: none;
-  }
-  /* Minimal, human-crafted floating swipe cue (NO pill box, NO border, pure editorial gesture) */
-  .reels-swipe-cue {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    color: rgba(255, 255, 255, 0.90);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+  .spot-nav-prev { left: 22px; }
+  .spot-nav-next { left: calc(100% - 22px); }
+  .spot-meta { left: 14px; right: 14px; bottom: 14px; }
+  .spot-title { font-size: 20px; }
+  .spot-card[data-pos="-1"] .spot-meta,
+  .spot-card[data-pos="1"] .spot-meta {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
-    will-change: transform, opacity;
-    transition: opacity 0.36s var(--ease), transform 0.36s var(--ease);
-  }
-  .reels-swipe-cue.is-visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  .swipe-line {
-    display: inline-flex;
-    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
-    animation: swipeDriftUp 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-  @keyframes swipeDriftUp {
-    0%, 100% { transform: translate3d(0, 2px, 0); opacity: 0.55; }
-    50%      { transform: translate3d(0, -4px, 0); opacity: 1; }
-  }
-  .swipe-label {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    opacity: 0.88;
-  }
-  .reels-meta {
-    width: 100%;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .reels-caption {
-    font-size: 22px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-  }
-  .reels-count {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.78);
-    font-variant-numeric: tabular-nums;
   }
 
   /* Spread 4 Mobile — Uncropped 4:5 Portrait Cards + Top/Left/Right Glide-In */
