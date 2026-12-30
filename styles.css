@@ -75,7 +75,7 @@ img, video { display: block; }
 .mosaic-stage.is-dispersing { pointer-events: none; }
 .mosaic-stage.is-done { display: none; }
 
-/* Pure opacity fade on dedicated GPU layer (eliminates non-composited background-color repaint) */
+/* Pure opacity fade on dedicated GPU layer (delays slightly so puzzle visibly packs into center first) */
 .mosaic-backdrop {
   position: absolute;
   inset: 0;
@@ -83,7 +83,7 @@ img, video { display: block; }
   background: linear-gradient(160deg, #F7F6F2 0%, #EEECE6 100%);
   opacity: 1;
   will-change: opacity;
-  transition: opacity 0.96s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 220ms;
 }
 .mosaic-stage.is-dispersing .mosaic-backdrop { opacity: 0; }
 
@@ -104,12 +104,13 @@ img, video { display: block; }
   overflow: hidden;
   border-radius: 6px;
   background: #E2E0D9;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   opacity: 1;
   will-change: transform, opacity;
   backface-visibility: hidden;
   contain: paint;
 }
+.m-tile.is-anchor { z-index: 4; }
 .m-tile img, .m-tile video { width: 100%; height: 100%; object-fit: cover; }
 
 /* Center moving videos */
@@ -132,11 +133,18 @@ img, video { display: block; }
 .m-p12 { grid-column: 6 / 7; grid-row: 2 / 4; }
 .m-p13 { grid-column: 6 / 7; grid-row: 4 / 5; }
 
+/* Unified Inward Convergence: tiles shrink & fold tightly into the center to form Portada */
 .mosaic-stage.is-dispersing .m-tile {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(0.94);
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(0.18) rotate(var(--rot, 0deg));
   opacity: 0;
-  transition: transform 1.12s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms),
-              opacity 0.90s cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms);
+  transition: transform 0.72s cubic-bezier(0.32, 0.04, 0.16, 1) var(--delay, 0ms),
+              opacity 0.40s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--delay, 0ms) + 270ms);
+}
+.mosaic-stage.is-dispersing .m-tile.is-anchor {
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(0.48) rotate(0deg);
+  opacity: 0;
+  transition: transform 0.76s cubic-bezier(0.28, 0.06, 0.16, 1) 40ms,
+              opacity 0.38s ease 360ms;
 }
 
 .mosaic-footer {
@@ -151,7 +159,7 @@ img, video { display: block; }
   text-align: center;
   color: var(--ink);
   will-change: opacity;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.26s ease;
 }
 .mosaic-stage.is-dispersing .mosaic-footer { opacity: 0; }
 .mosaic-name {
@@ -218,7 +226,7 @@ img, video { display: block; }
   grid-template-rows: 60px 1fr 84px;
   opacity: 0;
   will-change: opacity;
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body:not(.intro-active) .folio { opacity: 1; }
 
@@ -342,7 +350,7 @@ body:not(.intro-active) .folio { opacity: 1; }
   will-change: transform, opacity;
 }
 body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
-  animation: btnLightSweep 2.65s cubic-bezier(0.25, 0.1, 0.25, 1) 1.25s infinite;
+  animation: btnLightSweep 2.65s cubic-bezier(0.25, 0.1, 0.25, 1) 1.05s infinite;
 }
 @keyframes btnLightSweep {
   0% {
@@ -474,13 +482,26 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
 .page-sub { font-size: 13.5px; color: var(--muted); }
 
 /* =========================================================================
-   SPREAD 1 — PORTADA (Clean Identity + Editorial Post-Intro Stage Entrance)
+   SPREAD 1 — PORTADA (Unified Morph Out of the Converged Center Stack)
    ========================================================================= */
 .s1-grid {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
   gap: clamp(28px, 4.8vw, 60px);
   align-items: center;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.80s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.s1-copy,
+.s1-visual {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.84s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .s1-loc {
   display: inline-flex;
@@ -531,61 +552,29 @@ body:not(.intro-active) .spread[data-index="0"].is-active .btn-shimmer::after {
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
-  transform: scale(1.06);
+  transform: scale(1);
   will-change: transform;
   backface-visibility: hidden;
-  transition: transform 0.24s ease;
+  transition: transform 0.94s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Resting pre-entrance state while intro is active or spread 0 is inactive */
-.s1-loc,
-.s1-title,
-.s1-role,
-.s1-cta-wrap,
-.s1-visual {
+/* While mosaic intro is active, Portada rests compacted at the exact center point */
+body.intro-active .s1-grid {
   opacity: 0;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  transition: transform 0.24s ease, opacity 0.18s ease;
+  transform: translate3d(0, 0, 0) scale(0.80);
+  transition: none;
 }
-.s1-loc      { transform: translate3d(0, 14px, 0); }
-.s1-title    { transform: translate3d(0, 26px, 0); }
-.s1-role     { transform: translate3d(0, 18px, 0); }
-.s1-cta-wrap { transform: translate3d(0, 16px, 0) scale(0.97); }
-.s1-visual   { transform: translate3d(26px, 8px, 0) scale(0.96); }
-
-/* Choreographed GPU stage entrance once intro disperses and Portada is active */
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-loc,
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-title,
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-role,
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-cta-wrap,
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-visual {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+body.intro-active .s1-copy {
+  transform: translate3d(30px, 0, 0);
+  transition: none;
 }
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-visual {
-  transition: transform 0.96s cubic-bezier(0.16, 1, 0.3, 1) 120ms,
-              opacity 0.76s cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+body.intro-active .s1-visual {
+  transform: translate3d(-30px, 0, 0);
+  transition: none;
 }
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-photo-frame img {
-  transform: scale(1);
-  transition: transform 1.18s cubic-bezier(0.16, 1, 0.3, 1) 120ms;
-}
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-loc {
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms,
-              opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 180ms;
-}
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-title {
-  transition: transform 0.86s cubic-bezier(0.16, 1, 0.3, 1) 280ms,
-              opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1) 280ms;
-}
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-role {
-  transition: transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 390ms,
-              opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 390ms;
-}
-body:not(.intro-active) .spread[data-index="0"].is-active .s1-cta-wrap {
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 500ms,
-              opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 500ms;
+body.intro-active .s1-photo-frame img {
+  transform: scale(1.08);
+  transition: none;
 }
 
 /* =========================================================================
@@ -1188,9 +1177,11 @@ body.is-cover .fluid-dock {
     display: inline;
   }
 
-  /* Spread 1 Mobile — Full Uncropped Photo + Clean Identity + Vertical Entrance */
+  /* Spread 1 Mobile — Unified Vertical Center-Origin Morph Out of Converged Stack */
   .s1-grid { grid-template-columns: 1fr; gap: 20px; }
-  .s1-visual { order: -1; transform: translate3d(0, -18px, 0) scale(0.96); }
+  .s1-visual { order: -1; }
+  body.intro-active .s1-visual { transform: translate3d(0, 22px, 0); }
+  body.intro-active .s1-copy { transform: translate3d(0, -22px, 0); }
   .s1-photo-frame {
     max-height: 38dvh;
     border-radius: 14px;
@@ -1445,7 +1436,7 @@ body.is-cover .fluid-dock {
   .mosaic-stage { display: none !important; }
   .folio { opacity: 1 !important; transform: none !important; }
   .spread { transition: opacity 0.2s ease !important; transform: none !important; }
-  .s1-loc, .s1-title, .s1-role, .s1-cta-wrap, .s1-visual, .s1-photo-frame img {
+  .s1-grid, .s1-copy, .s1-visual, .s1-photo-frame img {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
