@@ -123,7 +123,6 @@
   const mosaicStage = document.getElementById("mosaic-stage");
   const mosaicRect = document.getElementById("mosaicRect");
   const mosaicProgress = document.getElementById("mosaicProgress");
-  const skipIntroBtn = document.getElementById("skipIntro");
   const spreads = Array.from(document.querySelectorAll(".spread"));
   const dockTrack = document.getElementById("dockTrack");
   const dockItems = Array.from(document.querySelectorAll("#dockTrack .dock-item"));
@@ -172,7 +171,7 @@
   });
 
   /* =====================================================================
-     3-SECOND LIVING PUZZLE MOSAIC -> ZERO-JANK 60/120FPS GPU DISPERSION
+     3.5-SECOND LIVING PUZZLE MOSAIC -> VELVETY ZERO-JANK GPU DISPERSION
      ===================================================================== */
   function computeTileDispersionVectors() {
     const rectBox = mosaicRect.getBoundingClientRect();
@@ -183,14 +182,15 @@
       const vx = (b.left + b.width / 2) - cx;
       const vy = (b.top + b.height / 2) - cy;
       const dist = Math.hypot(vx, vy) || 1;
-      const factor = 1.38 + (idx % 3) * 0.14;
-      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 195)) + "px");
-      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 150)) + "px");
-      tile.style.setProperty("--delay", Math.min(idx * 6, 48) + "ms");
+      const factor = 0.72 + (idx % 3) * 0.12;
+      tile.style.setProperty("--dx", Math.round((vx / dist) * Math.max(dist * factor, 110)) + "px");
+      tile.style.setProperty("--dy", Math.round((vy / dist) * Math.max(dist * factor, 90)) + "px");
+      tile.style.setProperty("--delay", Math.min(idx * 6, 72) + "ms");
     });
   }
 
   let warmTimer = null;
+  let revealTimer = null;
 
   function startIntro() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -198,6 +198,7 @@
       return;
     }
     clearTimeout(introTimer);
+    clearTimeout(revealTimer);
     clearTimeout(cleanupTimer);
     clearTimeout(warmTimer);
     introRunning = true;
@@ -213,7 +214,7 @@
       v.play().catch(() => {});
     });
 
-    // Pre-compute dispersion vectors and dock coordinates 3s BEFORE dispersion starts!
+    // Pre-compute dispersion vectors and dock coordinates 3.5s BEFORE dispersion starts!
     requestAnimationFrame(() => {
       computeTileDispersionVectors();
       syncDockIndicator(true);
@@ -222,7 +223,7 @@
       });
     });
 
-    introTimer = setTimeout(disperseIntro, 3000);
+    introTimer = setTimeout(disperseIntro, 3500);
   }
 
   let barVideosWarmed = false;
@@ -245,20 +246,27 @@
   function disperseIntro() {
     if (!introRunning) return;
     clearTimeout(introTimer);
-    // Pure compositor class toggles ONLY — zero getBoundingClientRect, zero offsetWidth, zero video.pause stall!
-    mosaicStage.classList.add("is-dispersing");
 
-    setTimeout(() => {
-      document.body.classList.remove("intro-active");
-    }, 110);
+    // Freeze decoded video frames 2 frames BEFORE moving tiles so GPU uploads zero video textures mid-glide!
+    mosaicStage.querySelectorAll("video").forEach(v => v.pause());
 
-    cleanupTimer = setTimeout(() => {
-      mosaicStage.classList.add("is-done");
-      mosaicStage.querySelectorAll("video").forEach(v => v.pause());
-      introRunning = false;
-      // Delay video pre-buffer until after GPU layers are freed for locked 60fps
-      warmTimer = setTimeout(warmUpBarVideos, 140);
-    }, 680);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!introRunning) return;
+        mosaicStage.classList.add("is-dispersing");
+
+        revealTimer = setTimeout(() => {
+          document.body.classList.remove("intro-active");
+        }, 260);
+
+        cleanupTimer = setTimeout(() => {
+          mosaicStage.classList.add("is-done");
+          introRunning = false;
+          // Delay video pre-buffer until after GPU layers are freed
+          warmTimer = setTimeout(warmUpBarVideos, 160);
+        }, 1260);
+      });
+    });
   }
 
   function finishIntroImmediate() {
@@ -270,7 +278,6 @@
     warmUpBarVideos();
   }
 
-  skipIntroBtn.addEventListener("click", disperseIntro);
   document.getElementById("replayIntro").addEventListener("click", startIntro);
 
   /* =====================================================================
@@ -491,7 +498,6 @@
         el.textContent = t[key];
       }
     });
-    skipIntroBtn.textContent = t.skip;
     document.getElementById("ctaWa").href = t.waUrl;
     renderCocktailThumbs();
     renderLedger();
