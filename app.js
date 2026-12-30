@@ -299,14 +299,14 @@
         if (!introRunning) return;
         mosaicStage.classList.add("is-dispersing");
 
-        // Remove intro overlay right after lock (0-580ms) + single clean curtain wipe (560-1120ms) finishes
+        // Remove intro overlay right after lock (0-860ms) + smooth curtain wipe (840-1720ms) finishes
         cleanupTimer = setTimeout(() => {
           document.body.classList.remove("intro-active");
           mosaicStage.classList.add("is-done");
           introRunning = false;
           // Delay video pre-buffer until after GPU layers settle
           warmTimer = setTimeout(warmUpBarVideos, 180);
-        }, 1150);
+        }, 1780);
       });
     });
   }
@@ -366,7 +366,7 @@
 
     // Keep lightweight fastdecode En Barra videos warm across Coctelería (1), En Barra (2), AND Café (3)
     // so entering, leaving, AND returning to En Barra has ZERO pause-stall or frozen frame!
-    // When moving far away (0, 4, 5), defer pausing until AFTER the spread transition finishes (460ms).
+    // When moving far away (0, 4, 5), defer pausing until AFTER the spread transition finishes (650ms).
     clearTimeout(videoPauseTimer);
     const inVideoZone = (clamped >= 1 && clamped <= 3);
     if (inVideoZone) {
@@ -380,7 +380,7 @@
             if (!v.paused) v.pause();
           });
         }
-      }, 460);
+      }, 650);
     }
   }
 
@@ -397,7 +397,7 @@
     if (Math.abs(delta) < 18 || wheelLocked) return;
     wheelLocked = true;
     goToSpread(delta > 0 ? currentSpread + 1 : currentSpread - 1);
-    setTimeout(() => { wheelLocked = false; }, 520);
+    setTimeout(() => { wheelLocked = false; }, 640);
   }, { passive: true });
 
   let touchStartX = 0, touchStartY = 0, touchIgnore = false;
